@@ -69,6 +69,9 @@ void kernel_main(uint32_t multiboot_magic, void *multiboot_info)
         kernel_panic("Konnte Shell-Prozess nicht erstellen!");
     }
 
-    // Sollte nie erreicht werden
-    __asm__ volatile("cli; hlt");
+    while (1)
+    {
+        scheduler_yield();
+        __asm__ volatile("hlt");
+    }
 }

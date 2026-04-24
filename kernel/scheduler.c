@@ -75,8 +75,23 @@ void scheduler_yield(void)
     current_proc = next;
 
     if (old >= 0)
+    {
         switch_context(&processes[old], &processes[next]);
-    // Beim allerersten Aufruf (old == -1): direkt zum neuen Prozess
+    }
+    else
+    {
+        // Erster Switch: kein alter Prozess, direkt zum neuen springen
+        __asm__ volatile(
+            "mov %0, %%esp\n"
+            "popf\n"
+            "pop %%edi\n"
+            "pop %%esi\n"
+            "pop %%ebx\n"
+            "pop %%ebp\n"
+            "ret\n"
+            : : "m"(processes[next].context.esp)
+            : "memory");
+    }
 }
 
 void scheduler_tick(void)
