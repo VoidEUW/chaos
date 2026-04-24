@@ -97,7 +97,7 @@ void vga_putchar(char c)
                 vga_scroll();
         }
     }
-    else if (c == 8)
+    else if (c == '\b')
     { // Backspace
         if (vga_col > 0)
         {
