@@ -1,13 +1,13 @@
-// kernel/kernel.c — Kernel-Einstiegspunkt
+// kernel/main.c — Kernel-Einstiegspunkt
 //
 // kernel_main() wird aus boot.asm aufgerufen, nachdem der Stack eingerichtet ist.
-// Hier initialisieren wir alle Subsysteme und starten unsere Demo-Prozesse.
 
 #include "../include/vga.h"
 #include "../include/idt.h"
 #include "../include/timer.h"
 #include "../include/keyboard.h"
 #include "../include/scheduler.h"
+#include "../include/shutdown.h"
 
 // === Demo-Prozesse ===
 // Diese kleinen "Programme" zeigen, wie Nebenläufigkeit funktioniert.
@@ -18,10 +18,13 @@ static volatile uint32_t counter_b = 0;
 static volatile uint32_t counter_c = 0;
 
 // Prozess A: Hochzählen, alle N Ticks Ausgabe
-void process_a(void) {
-    while (1) {
+void process_a(void)
+{
+    while (1)
+    {
         counter_a++;
-        if (counter_a % 500000 == 0) {
+        if (counter_a % 500000 == 0)
+        {
             vga_set_color(vga_entry_color(COLOR_LIGHT_GREEN, COLOR_BLACK));
             vga_printf("[A] counter=%u\n", counter_a);
         }
@@ -30,30 +33,41 @@ void process_a(void) {
 }
 
 // Prozess B: Fibonacci-Folge berechnen
-void process_b(void) {
+void process_b(void)
+{
     uint32_t a = 0, b = 1;
     uint32_t iteration = 0;
-    while (1) {
+    while (1)
+    {
         uint32_t c = a + b;
         a = b;
         b = c;
         counter_b++;
-        if (counter_b % 200000 == 0) {
+        if (counter_b % 200000 == 0)
+        {
             vga_set_color(vga_entry_color(COLOR_LIGHT_BLUE, COLOR_BLACK));
             vga_printf("[B] fib(%u) = %u\n", iteration++, a);
-            if (a > 1000000) { a = 0; b = 1; iteration = 0; }
+            if (a > 1000000)
+            {
+                a = 0;
+                b = 1;
+                iteration = 0;
+            }
         }
         scheduler_yield();
     }
 }
 
 // Prozess C: "Herzschlag" — meldet sich in regelmäßigen Abständen
-void process_c(void) {
+void process_c(void)
+{
     uint32_t beats = 0;
-    uint32_t wait  = 300000;
-    while (1) {
+    uint32_t wait = 300000;
+    while (1)
+    {
         counter_c++;
-        if (counter_c % wait == 0) {
+        if (counter_c % wait == 0)
+        {
             vga_set_color(vga_entry_color(COLOR_LIGHT_MAGENTA, COLOR_BLACK));
             vga_printf("[C] heartbeat #%u (uptime ~%u ticks)\n",
                        ++beats, timer_get_ticks());
@@ -66,11 +80,14 @@ void process_c(void) {
 // Liest Zeichen, baut einen Befehl zusammen, führt ihn aus.
 #define CMD_MAX 80
 
-static void shell_run_command(const char* cmd) {
+static void shell_run_command(const char *cmd)
+{
     // Whitespace überspringen
-    while (*cmd == ' ') cmd++;
+    while (*cmd == ' ')
+        cmd++;
 
-    if (cmd[0] == 'h' && cmd[1] == 'e' && cmd[2] == 'l' && cmd[3] == 'p') {
+    if (cmd[0] == 'h' && cmd[1] == 'e' && cmd[2] == 'l' && cmd[3] == 'p')
+    {
         vga_set_color(vga_entry_color(COLOR_WHITE, COLOR_BLACK));
         vga_puts("Befehle:\n");
         vga_puts("  help        - Diese Hilfe\n");
@@ -79,63 +96,83 @@ static void shell_run_command(const char* cmd) {
         vga_puts("  uptime      - Timer-Ticks seit Boot\n");
         vga_puts("  counters    - Prozess-Counter anzeigen\n");
         vga_puts("  panic       - Absichtlicher Kernel Panic (zum Testen)\n");
-
-    } else if (cmd[0] == 'p' && cmd[1] == 's') {
+    }
+    else if (cmd[0] == 'p' && cmd[1] == 's')
+    {
         scheduler_print_status();
-
-    } else if (cmd[0] == 'c' && cmd[1] == 'l') {
+    }
+    else if (cmd[0] == 's' && cmd[1] == 'h' && cmd[2] == 'u' && cmd[3] == 't' && cmd[4] == 'd' && cmd[5] == 'o' && cmd[6] == 'w' && cmd[7] == 'n')
+    {
+        kernel_shutdown();
+    }
+    else if (cmd[0] == 'c' && cmd[1] == 'l')
+    {
         vga_clear();
-
-    } else if (cmd[0] == 'u') {
+    }
+    else if (cmd[0] == 'u')
+    {
         vga_set_color(vga_entry_color(COLOR_LIGHT_GREY, COLOR_BLACK));
         vga_printf("Uptime: %u ticks\n", timer_get_ticks());
-
-    } else if (cmd[0] == 'c' && cmd[1] == 'o') {
+    }
+    else if (cmd[0] == 'c' && cmd[1] == 'o')
+    {
         vga_set_color(vga_entry_color(COLOR_LIGHT_GREY, COLOR_BLACK));
         vga_printf("Prozess A: %u  B: %u  C: %u\n",
                    counter_a, counter_b, counter_c);
-
-    } else if (cmd[0] == 'p' && cmd[1] == 'a') {
+    }
+    else if (cmd[0] == 'p' && cmd[1] == 'a')
+    {
         // Absichtlich ungültige Division auslösen
         volatile int x = 0;
-        volatile int y = 1 / x;  // Division by Zero → Exception 0 → Kernel Panic
+        volatile int y = 1 / x; // Division by Zero → Exception 0 → Kernel Panic
         (void)y;
-
-    } else if (cmd[0] == '\0') {
+    }
+    else if (cmd[0] == '\0')
+    {
         // Leerer Befehl: nichts tun
-    } else {
+    }
+    else
+    {
         vga_set_color(vga_entry_color(COLOR_LIGHT_RED, COLOR_BLACK));
         vga_printf("Unbekannt: '%s'\n", cmd);
     }
 }
 
-void shell(void) {
+void shell(void)
+{
     char cmd[CMD_MAX];
-    int  pos = 0;
+    int pos = 0;
 
     vga_set_color(vga_entry_color(COLOR_LIGHT_GREY, COLOR_BLACK));
     vga_puts("\nTipp: 'help' eingeben und Enter druecken.\n\n");
 
-    while (1) {
+    while (1)
+    {
         // Prompt ausgeben
         vga_set_color(vga_entry_color(COLOR_LIGHT_GREEN, COLOR_BLACK));
-        vga_puts("myOS> ");
+        vga_puts("VoidOS> ");
         vga_set_color(vga_entry_color(COLOR_WHITE, COLOR_BLACK));
 
         pos = 0;
-        while (1) {
+        while (1)
+        {
             char c = keyboard_getchar();
 
-            if (c == '\n') {
+            if (c == '\n')
+            {
                 vga_putchar('\n');
                 cmd[pos] = '\0';
                 break;
-            } else if (c == 8 && pos > 0) {  // Backspace
+            }
+            else if (c == 8 && pos > 0)
+            { // Backspace
                 pos--;
                 vga_putchar(8);
                 vga_putchar(' ');
                 vga_putchar(8);
-            } else if (c >= 32 && pos < CMD_MAX - 1) {
+            }
+            else if (c >= 32 && pos < CMD_MAX - 1)
+            {
                 cmd[pos++] = c;
                 vga_putchar(c);
             }
@@ -146,8 +183,9 @@ void shell(void) {
 }
 
 // === Kernel-Einstiegspunkt ===
-void kernel_main(uint32_t multiboot_magic, void* multiboot_info) {
-    (void)multiboot_info;  // Noch nicht verwendet
+void kernel_main(uint32_t multiboot_magic, void *multiboot_info)
+{
+    (void)multiboot_info; // Noch nicht verwendet
 
     // 1. VGA-Treiber: ab jetzt können wir Text ausgeben
     vga_init();
@@ -157,14 +195,17 @@ void kernel_main(uint32_t multiboot_magic, void* multiboot_info) {
     vga_puts("  ___  ___ \n");
     vga_puts(" |   \\/ __|\n");
     vga_puts(" | |) \\__ \\\n");
-    vga_puts(" |___/|___/  myOS v0.1\n");
+    vga_puts(" |___/|___/  VoidOS v0.1\n");
     vga_puts("             ein Lern-Betriebssystem\n\n");
 
     // Multiboot-Check
     vga_set_color(vga_entry_color(COLOR_DARK_GREY, COLOR_BLACK));
-    if (multiboot_magic == 0x2BADB002) {
+    if (multiboot_magic == 0x2BADB002)
+    {
         vga_puts("[OK] GRUB Multiboot erkannt\n");
-    } else {
+    }
+    else
+    {
         vga_set_color(vga_entry_color(COLOR_LIGHT_RED, COLOR_BLACK));
         vga_puts("[!!] Kein Multiboot-Bootloader!\n");
     }
@@ -187,13 +228,13 @@ void kernel_main(uint32_t multiboot_magic, void* multiboot_info) {
     vga_puts("[OK] Scheduler initialisiert\n");
 
     // 6. Demo-Prozesse erstellen
-    int pid_a = process_create("counter-A", process_a);
-    int pid_b = process_create("fibonacci", process_b);
-    int pid_c = process_create("heartbeat", process_c);
-    vga_printf("[OK] Prozesse gestartet: PID %d, %d, %d\n", pid_a, pid_b, pid_c);
+    // int pid_a = process_create("counter-A", process_a);
+    // int pid_b = process_create("fibonacci", process_b);
+    // int pid_c = process_create("heartbeat", process_c);
+    // vga_printf("[OK] Prozesse gestartet: PID %d, %d, %d\n", pid_a, pid_b, pid_c);
 
     // 7. Interrupts aktivieren
-    __asm__ volatile ("sti");
+    __asm__ volatile("sti");
     vga_puts("[OK] Interrupts aktiviert\n\n");
 
     // 8. Shell starten (läuft im Kernel-Kontext)
@@ -201,5 +242,5 @@ void kernel_main(uint32_t multiboot_magic, void* multiboot_info) {
     shell();
 
     // Sollte nie erreicht werden
-    __asm__ volatile ("cli; hlt");
+    __asm__ volatile("cli; hlt");
 }
