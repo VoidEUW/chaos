@@ -1,0 +1,104 @@
+// sbin/shell.c — Einfaches Shell-Programm
+
+#include "../../include/shell.h"
+#include "../../include/scheduler.h"
+#include "../../include/vga.h"
+#include "../../include/shutdown.h"
+#include "../../include/keyboard.h"
+#include "../../include/timer.h"
+
+void shell_run_command(const char *cmd)
+{
+    // Whitespace überspringen
+    while (*cmd == ' ')
+        cmd++;
+
+    if (cmd[0] == 'h' && cmd[1] == 'e' && cmd[2] == 'l' && cmd[3] == 'p')
+    {
+        vga_set_color(vga_entry_color(COLOR_WHITE, COLOR_BLACK));
+        vga_puts("Befehle:\n");
+        vga_puts("  help        - Diese Hilfe\n");
+        vga_puts("  ps          - Prozessliste\n");
+        vga_puts("  clear       - Bildschirm leeren\n");
+        vga_puts("  uptime      - Timer-Ticks seit Boot\n");
+        vga_puts("  counters    - Prozess-Counter anzeigen\n");
+        vga_puts("  panic       - Absichtlicher Kernel Panic (zum Testen)\n");
+    }
+    else if (cmd[0] == 'p' && cmd[1] == 's')
+    {
+        scheduler_print_status();
+    }
+    else if (cmd[0] == 's' && cmd[1] == 'h' && cmd[2] == 'u' && cmd[3] == 't' && cmd[4] == 'd' && cmd[5] == 'o' && cmd[6] == 'w' && cmd[7] == 'n')
+    {
+        kernel_shutdown();
+    }
+    else if (cmd[0] == 'c' && cmd[1] == 'l')
+    {
+        vga_clear();
+    }
+    else if (cmd[0] == 'u')
+    {
+        vga_set_color(vga_entry_color(COLOR_LIGHT_GREY, COLOR_BLACK));
+        vga_printf("Uptime: %u ticks\n", timer_get_ticks());
+    }
+    else if (cmd[0] == 'p' && cmd[1] == 'a')
+    {
+        // Absichtlich ungültige Division auslösen
+        volatile int x = 0;
+        volatile int y = 1 / x; // Division by Zero → Exception 0 → Kernel Panic
+        (void)y;
+    }
+    else if (cmd[0] == '\0')
+    {
+        // Leerer Befehl: nichts tun
+    }
+    else
+    {
+        vga_set_color(vga_entry_color(COLOR_LIGHT_RED, COLOR_BLACK));
+        vga_printf("Unbekannt: '%s'\n", cmd);
+    }
+}
+
+void shell(void)
+{
+    char cmd[CMD_MAX];
+    int pos = 0;
+
+    vga_set_color(vga_entry_color(COLOR_LIGHT_GREY, COLOR_BLACK));
+    vga_puts("\nTipp: 'help' eingeben und Enter druecken.\n\n");
+
+    while (1)
+    {
+        // Prompt ausgeben
+        vga_set_color(vga_entry_color(COLOR_LIGHT_GREEN, COLOR_BLACK));
+        vga_puts("VoidOS> ");
+        vga_set_color(vga_entry_color(COLOR_WHITE, COLOR_BLACK));
+
+        pos = 0;
+        while (1)
+        {
+            char c = keyboard_getchar();
+
+            if (c == '\n')
+            {
+                vga_putchar('\n');
+                cmd[pos] = '\0';
+                break;
+            }
+            else if (c == 8 && pos > 0)
+            { // Backspace
+                pos--;
+                vga_putchar(8);
+                vga_putchar(' ');
+                vga_putchar(8);
+            }
+            else if (c >= 32 && pos < CMD_MAX - 1)
+            {
+                cmd[pos++] = c;
+                vga_putchar(c);
+            }
+        }
+
+        shell_run_command(cmd);
+    }
+}
