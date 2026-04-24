@@ -19,12 +19,14 @@ LDFLAGS  := -ffreestanding -nostdlib -T linker.ld \
 # === Quelldateien ===
 C_SRCS   := kernel/main.c \
              kernel/scheduler.c \
+			 kernel/process.c \
 			 kernel/panic.c \
 			 kernel/shutdown.c \
              arch/x86/idt.c \
              drivers/vga.c \
              drivers/keyboard.c \
-             drivers/timer.c
+             drivers/timer.c \
+			 user/sbin/shell.c
 
 ASM_SRCS := arch/x86/boot/boot.asm \
             arch/x86/idt_asm.asm
@@ -85,7 +87,8 @@ debug: build/myos.bin
 dirs:
 	@mkdir -p build/arch/x86/boot \
 	           build/kernel \
-	           build/drivers
+	           build/drivers \
+			   build/user/sbin
 
 clean:
 	rm -rf build/

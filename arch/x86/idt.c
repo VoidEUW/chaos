@@ -214,6 +214,8 @@ static void isr_panic(regs_t *regs)
 
 void isr_handler(regs_t *regs)
 {
+    if (regs->int_no == 1 || regs->int_no == 3)
+        return;
     if (interrupt_handlers[regs->int_no])
     {
         interrupt_handlers[regs->int_no](regs);
