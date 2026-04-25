@@ -154,17 +154,24 @@ void vfs_list(const char *path, char *buffer, uint32_t *len)
     {
         uint32_t path_len = strlen(path);
 
-        // Fängt mit gesuchtem Pfad an?
-        if (strncmp(nodes[i].path, path, path_len) != 0)
-            continue;
-
-        // Ist es direkt drunter (kein weiterer '/' nach dem Match)?
-        const char *rest = nodes[i].path + path_len;
-        if (*rest != '/')
-            continue;
-        if (strchr(rest + 1, '/') != NULL)
-            continue; // zu tief
-
+        if (strcmp(path, "/") == 0)
+        {
+            // Für Root: direkte Kinder haben genau einen '/' im Pfad
+            if (strchr(nodes[i].path + 1, '/') != NULL)
+                continue;
+            if (nodes[i].path[0] != '/')
+                continue;
+        }
+        else
+        {
+            if (strncmp(nodes[i].path, path, path_len) != 0)
+                continue;
+            const char *rest = nodes[i].path + path_len;
+            if (*rest != '/')
+                continue;
+            if (strchr(rest + 1, '/') != NULL)
+                continue;
+        }
         uint32_t name_len = strlen(nodes[i].name);
         strncpy(buffer + pos, nodes[i].name, name_len);
         pos += name_len;

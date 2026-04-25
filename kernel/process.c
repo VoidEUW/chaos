@@ -89,6 +89,25 @@ void process_stop(int pid)
     }
 }
 
+void process_wait(int pid)
+{
+    while (1)
+    {
+        int found = 0;
+        for (int i = 0; i < MAX_PROCESSES; i++)
+        {
+            if (processes[i].pid == pid && processes[i].state != PROC_UNUSED)
+            {
+                found = 1;
+                break;
+            }
+        }
+        if (!found)
+            return; // Prozess beendet
+        scheduler_yield();
+    }
+}
+
 int process_find_by_name(const char *name)
 {
     for (int i = 0; i < MAX_PROCESSES; i++)

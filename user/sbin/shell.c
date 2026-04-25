@@ -14,8 +14,8 @@
 #include "../../include/mkdir.h"
 #include "../../include/touch.h"
 
-static int vfs_pid = -1;   // global in der Datei
-char proc_arg[256]; // Argument für nächsten Prozess
+static int vfs_pid = -1; // global in der Datei
+char proc_arg[256];      // Argument für nächsten Prozess
 
 void shell_run_command(const char *cmd)
 {
@@ -44,22 +44,26 @@ void shell_run_command(const char *cmd)
     else if (cmd[0] == 'l' && cmd[1] == 's')
     {
         // "ls" Befehl: Einfach den ls-Prozess starten
-        process_create("ls", ls_main);
+        int pid = process_create("ls", ls_main);
+        process_wait(pid);
     }
     else if (cmd[0] == 'c' && cmd[1] == 'a' && cmd[2] == 't')
     {
         strncpy(proc_arg, cmd + 4, sizeof(proc_arg)); // Pfad speichern
-        process_create("cat", cat_main);
+        int pid = process_create("cat", cat_main);
+        process_wait(pid);
     }
     else if (cmd[0] == 't' && cmd[1] == 'o' && cmd[2] == 'u' && cmd[3] == 'c' && cmd[4] == 'h')
     {
         strncpy(proc_arg, cmd + 6, sizeof(proc_arg)); // Pfad speichern
-        process_create("touch", touch_main);
+        int pid = process_create("touch", touch_main);
+        process_wait(pid);
     }
     else if (cmd[0] == 'm' && cmd[1] == 'k' && cmd[2] == 'd' && cmd[3] == 'i' && cmd[4] == 'r')
     {
         strncpy(proc_arg, cmd + 6, sizeof(proc_arg)); // Pfad speichern
-        process_create("mkdir", mkdir_main);
+        int pid = process_create("mkdir", mkdir_main);
+        process_wait(pid);
     }
     else if (cmd[0] == 's' && cmd[1] == 'h' && cmd[2] == 'u' && cmd[3] == 't' && cmd[4] == 'd' && cmd[5] == 'o' && cmd[6] == 'w' && cmd[7] == 'n')
     {

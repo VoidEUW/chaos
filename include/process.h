@@ -48,4 +48,5 @@ extern spinlock_t proc_lock;
 
 int process_create(const char *name, void (*entry)(void));
 void process_stop(int pid);
+void process_wait(int pid);  // blockiert bis Prozess mit pid beendet ist
 int process_find_by_name(const char* name);

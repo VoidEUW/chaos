@@ -24,13 +24,18 @@ C_SRCS   := kernel/main.c \
 			 kernel/pmm.c \
 			 kernel/ipc.c \
 			 kernel/shutdown.c \
+			 kernel/spinlock.c \
              arch/x86/idt.c \
              drivers/vga.c \
              drivers/keyboard.c \
              drivers/timer.c \
 			 lib/string.c \
 			 user/sbin/shell.c \
-			 user/sbin/vfs.c
+			 user/sbin/vfs.c \
+			 user/bin/ls.c \
+			 user/bin/cat.c \
+			 user/bin/mkdir.c \
+			 user/bin/touch.c
 
 ASM_SRCS := arch/x86/boot/boot.asm \
             arch/x86/idt_asm.asm
