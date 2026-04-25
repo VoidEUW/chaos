@@ -18,8 +18,10 @@ void cat_main(void)
         return;
     }
 
+    // BUG: es werden directories auch wie bei ls analysiert, dabei entstehen komische Effekte
     vfs_request_t req;
     path_normalize(proc_arg, req.path, sizeof(req.path));
+
     ipc_send(vfs_pid, VFS_READ, &req, sizeof(req));
 
     // Warten bis VFS-Server antwortet
