@@ -22,6 +22,7 @@ C_SRCS   := kernel/main.c \
 			 kernel/process.c \
 			 kernel/panic.c \
 			 kernel/pmm.c \
+			 kernel/ipc.c \
 			 kernel/shutdown.c \
              arch/x86/idt.c \
              drivers/vga.c \

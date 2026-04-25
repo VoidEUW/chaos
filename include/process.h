@@ -2,8 +2,9 @@
 
 #pragma once
 #include <stdint.h>
+#include "ipc.h"
 
-#define MAX_PROCESSES  8
+#define MAX_PROCESSES 8
 #define STACK_SIZE 4096 // 4KB Stack pro Prozess
 
 typedef enum
@@ -34,12 +35,13 @@ typedef struct
     uint8_t stack[STACK_SIZE]; // Prozess-Stack
     const char *name;          // Name für Debugging
     uint32_t ticks;            // Wie viele Timer-Ticks hat der Prozess bekommen?
+    message_queue_t msg_queue; // Nachrichten-Warteschlange für IPC
 } process_t;
 
 // include/process.h
 extern process_t processes[MAX_PROCESSES];
-extern int       num_procs;
-extern int       current_proc;
+extern int num_procs;
+extern int current_proc;
 
 int process_create(const char *name, void (*entry)(void));
 void process_stop(int pid);
