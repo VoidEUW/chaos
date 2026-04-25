@@ -21,11 +21,13 @@ C_SRCS   := kernel/main.c \
              kernel/scheduler.c \
 			 kernel/process.c \
 			 kernel/panic.c \
+			 kernel/pmm.c \
 			 kernel/shutdown.c \
              arch/x86/idt.c \
              drivers/vga.c \
              drivers/keyboard.c \
              drivers/timer.c \
+			 lib/string.c \
 			 user/sbin/shell.c
 
 ASM_SRCS := arch/x86/boot/boot.asm \

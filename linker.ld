@@ -7,6 +7,7 @@ SECTIONS {
     . = 1M;                     /* Startadresse: 1 MB — GRUB-Konvention */
 
     .text ALIGN(4K) : {         /* Code-Segment: alle .text Sections */
+        kernel_start = .;    /* ← Punkt wo Kernel anfängt */
         *(.multiboot)           /* Multiboot-Header MUSS ganz am Anfang stehen! */
         *(.text)
     }
@@ -22,5 +23,6 @@ SECTIONS {
     .bss ALIGN(4K) : {          /* Uninitialisierte Variablen — werden auf 0 gesetzt */
         *(COMMON)
         *(.bss)
+        kernel_end = .;      /* ← Punkt wo Kernel aufhört */
     }
 }

@@ -11,11 +11,12 @@
 #include "../include/shell.h"
 #include "../include/panic.h"
 #include "../include/shutdown.h"
+#include "../include/pmm.h"
 
 // === Kernel-Einstiegspunkt ===
 void kernel_main(uint32_t multiboot_magic, void *multiboot_info)
 {
-    (void)multiboot_info; // Noch nicht verwendet
+    // (void)multiboot_info; // Noch nicht verwendet
 
     // 1. VGA-Treiber: ab jetzt können wir Text ausgeben
     vga_init();
@@ -36,9 +37,11 @@ void kernel_main(uint32_t multiboot_magic, void *multiboot_info)
     }
     else
     {
-        vga_set_color(vga_entry_color(COLOR_LIGHT_RED, COLOR_BLACK));
-        vga_puts("[!!] Kein Multiboot-Bootloader!\n");
+        kernel_panic("Kein Multiboot-Bootloader");
     }
+
+    pmm_init((multiboot_info_t*)multiboot_info);
+    vga_puts("[OK] PMM initialisiert\n");
 
     // 2. IDT: Interrupt-Tabelle einrichten
     vga_set_color(vga_entry_color(COLOR_DARK_GREY, COLOR_BLACK));
