@@ -3,6 +3,7 @@
 #include "../include/scheduler.h"
 #include "../include/process.h"
 #include "../include/vga.h"
+#include "../include/string.h"
 
 process_t processes[MAX_PROCESSES];
 int current_proc = -1; // Index des laufenden Prozesses (-1 = Kernel)
@@ -78,4 +79,13 @@ void process_stop(int pid) {
             return;
         }
     }
+}
+
+int process_find_by_name(const char* name) {
+    for (int i = 0; i < MAX_PROCESSES; i++) {
+        if (processes[i].state != PROC_UNUSED && strcmp(processes[i].name, name) == 0) {
+            return processes[i].pid;
+        }
+    }
+    return -1; // Nicht gefunden
 }
