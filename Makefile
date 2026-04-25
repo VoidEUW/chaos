@@ -29,7 +29,8 @@ C_SRCS   := kernel/main.c \
              drivers/keyboard.c \
              drivers/timer.c \
 			 lib/string.c \
-			 user/sbin/shell.c
+			 user/sbin/shell.c \
+			 user/sbin/vfs.c
 
 ASM_SRCS := arch/x86/boot/boot.asm \
             arch/x86/idt_asm.asm

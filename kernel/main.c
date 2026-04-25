@@ -12,6 +12,7 @@
 #include "../include/panic.h"
 #include "../include/shutdown.h"
 #include "../include/pmm.h"
+#include "../include/vfs.h"
 
 // === Kernel-Einstiegspunkt ===
 void kernel_main(uint32_t multiboot_magic, void *multiboot_info)
@@ -66,6 +67,12 @@ void kernel_main(uint32_t multiboot_magic, void *multiboot_info)
 
     // 8. Shell starten (läuft im Kernel-Kontext)
     // Die Hintergrundprozesse laufen durch timer-getriggerte yields.
+    int pid_vfs = process_create("vfs", vfs_server);
+    if (pid_vfs < 0)
+    {
+        kernel_panic("Konnte VFS-Server nicht erstellen!");
+    }
+
     int pid_shell = process_create("shell", shell);
     if (pid_shell < 0)
     {
