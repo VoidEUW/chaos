@@ -8,22 +8,26 @@
 process_t processes[MAX_PROCESSES];
 int current_proc = -1; // Index des laufenden Prozesses (-1 = Kernel)
 int num_procs = 0;
+spinlock_t proc_lock = {0}; // 0 = nicht gesperrt
 
 // Einstiegspunkt-Wrapper: Wenn ein Prozess fertig ist, entfernen wir ihn
 static void (*process_entries[MAX_PROCESSES])(void);
 
 static void process_wrapper(void)
 {
-    // Aktuellen Prozess finden und seine Entry-Funktion aufrufen
     int idx = current_proc;
+    int pid = processes[idx].pid;
+    const char *name = processes[idx].name;
+
     process_entries[idx]();
 
-    // Entry-Funktion ist zurückgekehrt: Prozess beenden
+    spinlock_acquire(&proc_lock);
     processes[idx].state = PROC_UNUSED;
-    vga_set_color(vga_entry_color(COLOR_DARK_GREY, COLOR_BLACK));
-    vga_printf("[PID %d '%s' beendet]\n", processes[idx].pid, processes[idx].name);
+    processes[idx].pid = -1;
+    num_procs--;
+    spinlock_release(&proc_lock);
 
-    // Zum nächsten Prozess wechseln
+    vga_printf("[PID %d '%s' beendet]\n", pid, name);
     scheduler_yield();
 }
 
@@ -67,11 +71,15 @@ int process_create(const char *name, void (*entry)(void))
     return p->pid;
 }
 
-void process_stop(int pid) {
+void process_stop(int pid)
+{
     // Prozess per PID finden
-    for (int i = 0; i < MAX_PROCESSES; i++) {
-        if (processes[i].pid == pid) {
+    for (int i = 0; i < MAX_PROCESSES; i++)
+    {
+        if (processes[i].pid == pid)
+        {
             processes[i].state = PROC_UNUSED;
+            processes[i].pid = -1;
             num_procs--;
             // Falls dieser Prozess gerade läuft
             if (current_proc == i)
@@ -81,9 +89,12 @@ void process_stop(int pid) {
     }
 }
 
-int process_find_by_name(const char* name) {
-    for (int i = 0; i < MAX_PROCESSES; i++) {
-        if (processes[i].state != PROC_UNUSED && strcmp(processes[i].name, name) == 0) {
+int process_find_by_name(const char *name)
+{
+    for (int i = 0; i < MAX_PROCESSES; i++)
+    {
+        if (processes[i].state != PROC_UNUSED && strcmp(processes[i].name, name) == 0)
+        {
             return processes[i].pid;
         }
     }

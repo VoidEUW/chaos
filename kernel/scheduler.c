@@ -46,6 +46,7 @@ void scheduler_init(void)
         processes[i].ticks = 0;
     }
     num_procs = 0;
+    current_proc = -1;
 }
 
 // Nächsten READY-Prozess finden (Round-Robin)

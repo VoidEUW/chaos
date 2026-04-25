@@ -3,10 +3,11 @@
 #pragma once
 
 #include "types.h"
+#include "spinlock.h"
 #include "ipc.h"
 
 #define MAX_PROCESSES 8
-#define STACK_SIZE 4096 // 4KB Stack pro Prozess
+#define STACK_SIZE 8192  // 8KB statt 4KB
 
 typedef enum
 {
@@ -43,6 +44,7 @@ typedef struct
 extern process_t processes[MAX_PROCESSES];
 extern int num_procs;
 extern int current_proc;
+extern spinlock_t proc_lock;
 
 int process_create(const char *name, void (*entry)(void));
 void process_stop(int pid);

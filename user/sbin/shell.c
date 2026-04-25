@@ -3,6 +3,7 @@
 #include "../../include/shell.h"
 #include "../../include/scheduler.h"
 #include "../../include/vga.h"
+#include "../../include/string.h"
 #include "../../include/shutdown.h"
 #include "../../include/keyboard.h"
 #include "../../include/timer.h"
@@ -10,8 +11,11 @@
 #include "../../include/panic.h"
 #include "../../include/ls.h"
 #include "../../include/cat.h"
+#include "../../include/mkdir.h"
+#include "../../include/touch.h"
 
-static int vfs_pid = -1; // global in der Datei
+static int vfs_pid = -1;   // global in der Datei
+char proc_arg[256]; // Argument für nächsten Prozess
 
 void shell_run_command(const char *cmd)
 {
@@ -44,9 +48,18 @@ void shell_run_command(const char *cmd)
     }
     else if (cmd[0] == 'c' && cmd[1] == 'a' && cmd[2] == 't')
     {
-        // "cat" Befehl: Datei ausgeben
-        const char *filename = cmd + 4; // Skip "cat "
+        strncpy(proc_arg, cmd + 4, sizeof(proc_arg)); // Pfad speichern
         process_create("cat", cat_main);
+    }
+    else if (cmd[0] == 't' && cmd[1] == 'o' && cmd[2] == 'u' && cmd[3] == 'c' && cmd[4] == 'h')
+    {
+        strncpy(proc_arg, cmd + 6, sizeof(proc_arg)); // Pfad speichern
+        process_create("touch", touch_main);
+    }
+    else if (cmd[0] == 'm' && cmd[1] == 'k' && cmd[2] == 'd' && cmd[3] == 'i' && cmd[4] == 'r')
+    {
+        strncpy(proc_arg, cmd + 6, sizeof(proc_arg)); // Pfad speichern
+        process_create("mkdir", mkdir_main);
     }
     else if (cmd[0] == 's' && cmd[1] == 'h' && cmd[2] == 'u' && cmd[3] == 't' && cmd[4] == 'd' && cmd[5] == 'o' && cmd[6] == 'w' && cmd[7] == 'n')
     {
