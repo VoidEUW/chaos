@@ -7,6 +7,7 @@
 #include "../../include/vga.h"
 #include "../../include/process.h"
 #include "../../include/shell.h"
+#include "../../include/path.h"
 
 void cat_main(void)
 {
@@ -18,8 +19,7 @@ void cat_main(void)
     }
 
     vfs_request_t req;
-    vga_printf("cat: %s\n", proc_arg);
-    strncpy(req.path, proc_arg, sizeof(req.path));
+    path_normalize(proc_arg, req.path, sizeof(req.path));
     ipc_send(vfs_pid, VFS_READ, &req, sizeof(req));
 
     // Warten bis VFS-Server antwortet
@@ -27,8 +27,13 @@ void cat_main(void)
     uint32_t buf_len = sizeof(buf);
     uint32_t sender;
     uint32_t type;
+
     while (ipc_receive(&sender, &type, buf, &buf_len) != 0)
     {
         scheduler_yield(); // CPU abgeben → VFS-Server läuft → antwortet
     }
+
+    vga_puts(buf);
+    vga_putchar('\n');
+    return;
 }

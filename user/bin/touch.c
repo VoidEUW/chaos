@@ -9,6 +9,7 @@
 #include "../../include/process.h"
 #include "../../include/shell.h"
 #include "../../include/vga.h"
+#include "../../include/path.h"
 
 void touch_main(void)
 {
@@ -19,19 +20,8 @@ void touch_main(void)
         return;
     }
 
-    vga_puts("Datei anlegen: ");
-    vga_puts(proc_arg);
-    vga_puts("\n");
     vfs_request_t req;
-    if (proc_arg[0] != '/')
-    {
-        req.path[0] = '/';
-        strncpy(req.path + 1, proc_arg, sizeof(req.path) - 1);
-    }
-    else
-    {
-        strncpy(req.path, proc_arg, sizeof(req.path));
-    }
+    path_normalize(proc_arg, req.path, sizeof(req.path));
 
     // Warten bis VFS-Server antwortet
     char buf[512];
@@ -44,4 +34,6 @@ void touch_main(void)
     {
         scheduler_yield(); // CPU abgeben → VFS-Server läuft → antwortet
     }
+    vga_puts(proc_arg);
+    vga_printf("\n");
 }

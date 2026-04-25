@@ -26,6 +26,7 @@ void ls_main(void)
     uint32_t buf_len = sizeof(buf);
     uint32_t sender;
     uint32_t type;
+    
     while (ipc_receive(&sender, &type, buf, &buf_len) != 0)
     {
         scheduler_yield(); // CPU abgeben → VFS-Server läuft → antwortet

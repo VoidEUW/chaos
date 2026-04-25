@@ -16,6 +16,8 @@ void vfs_init(void)
     vfs_mkdir("/root");
     vfs_mkdir("/system");
     vfs_mkdir("/etc");
+    vfs_create("/test.txt", false);
+    vfs_write("/test.txt", (uint8_t *)"Hello, World!\0", 13);
 }
 
 void vfs_server(void)
