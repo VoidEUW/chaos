@@ -4,8 +4,14 @@
 
 #include "types.h"
 
-int write(const char *buf, uint32_t len);
-int read(char *buf, uint32_t len);
-void exit(int code);
-int ipc_send(...);
-int ipc_receive(...);
+typedef int ssize_t;
+
+#define STDIN  0
+#define STDOUT 1
+#define STDERR 2
+
+ssize_t write(int fildes, const void* buf, uint32_t nbyte);
+int     open(const char* path, int flags);
+int     close(int fd);
+void    exit(int code);
+int     waitpid(int pid);
