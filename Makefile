@@ -31,6 +31,7 @@ C_SRCS   := kernel/main.c \
              drivers/timer.c \
 			 lib/string.c \
 			 lib/path.c \
+			 lib/ulib.c \
 			 user/sbin/shell.c \
 			 user/sbin/vfs.c \
 			 user/bin/ls.c \

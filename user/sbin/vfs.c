@@ -175,6 +175,8 @@ void vfs_list(const char *path, char *buffer, uint32_t *len)
                 continue;
         }
         uint32_t name_len = strlen(nodes[i].name);
+        if (name_len == 0)
+            continue; // ← Root-Node überspringen
         strncpy(buffer + pos, nodes[i].name, name_len);
         pos += name_len;
         buffer[pos++] = '\n';

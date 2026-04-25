@@ -1,41 +1,23 @@
 // bin/cat.c — Datei-Übersicht
 
+#include "../../include/ulib.h"
 #include "../../include/vfs.h"
-#include "../../include/ipc.h"
-#include "../../include/scheduler.h"
-#include "../../include/string.h"
-#include "../../include/vga.h"
-#include "../../include/process.h"
-#include "../../include/shell.h"
-#include "../../include/path.h"
 
-void cat_main(void)
-{
-    int vfs_pid = process_find_by_name("vfs");
-    if (vfs_pid < 0)
-    {
-        vga_puts("VFS nicht gefunden\n");
+void cat_main(void) {
+    int vfs_pid = find_server("vfs");
+    if (vfs_pid < 0) {
+        write(STDERR, "VFS nicht gefunden\n", 19);
         return;
     }
 
     // BUG: es werden directories auch wie bei ls analysiert, dabei entstehen komische Effekte
     vfs_request_t req;
-    path_normalize(proc_arg, req.path, sizeof(req.path));
+    realpath(proc_arg, req.path);
 
-    ipc_send(vfs_pid, VFS_READ, &req, sizeof(req));
-
-    // Warten bis VFS-Server antwortet
     char buf[4096];
-    uint32_t buf_len = sizeof(buf);
-    uint32_t sender;
-    uint32_t type;
+    uint32_t len = sizeof(buf);
+    ipc_call(vfs_pid, VFS_READ, &req, buf, &len);
 
-    while (ipc_receive(&sender, &type, buf, &buf_len) != 0)
-    {
-        scheduler_yield(); // CPU abgeben → VFS-Server läuft → antwortet
-    }
-
-    vga_puts(buf);
-    vga_putchar('\n');
-    return;
+    write(STDOUT, buf, len);
+    write(STDOUT, "\n", 1);
 }
