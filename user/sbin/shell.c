@@ -7,6 +7,9 @@
 #include "../../include/keyboard.h"
 #include "../../include/timer.h"
 #include "../../include/process.h"
+#include "../../include/panic.h"
+#include "../../include/ls.h"
+#include "../../include/cat.h"
 
 static int vfs_pid = -1; // global in der Datei
 
@@ -23,13 +26,27 @@ void shell_run_command(const char *cmd)
         vga_puts("  help        - Diese Hilfe\n");
         vga_puts("  ps          - Prozessliste\n");
         vga_puts("  clear       - Bildschirm leeren\n");
-        vga_puts("  uptime      - Timer-Ticks seit Boot\n");
-        vga_puts("  counters    - Prozess-Counter anzeigen\n");
         vga_puts("  panic       - Absichtlicher Kernel Panic (zum Testen)\n");
+        vga_puts("  ls      - Liste der Dateien\n");
+        vga_puts("  cat  - Datei ausgeben\n");
+        vga_puts("  touch       - Datei anlegen\n");
+        vga_puts("  mkdir        - Verzeichnis anlegen\n");
+        vga_puts("  shutdown     - Herunterfahren\n");
     }
     else if (cmd[0] == 'p' && cmd[1] == 's')
     {
         scheduler_print_status();
+    }
+    else if (cmd[0] == 'l' && cmd[1] == 's')
+    {
+        // "ls" Befehl: Einfach den ls-Prozess starten
+        process_create("ls", ls_main);
+    }
+    else if (cmd[0] == 'c' && cmd[1] == 'a' && cmd[2] == 't')
+    {
+        // "cat" Befehl: Datei ausgeben
+        const char *filename = cmd + 4; // Skip "cat "
+        process_create("cat", cat_main);
     }
     else if (cmd[0] == 's' && cmd[1] == 'h' && cmd[2] == 'u' && cmd[3] == 't' && cmd[4] == 'd' && cmd[5] == 'o' && cmd[6] == 'w' && cmd[7] == 'n')
     {
@@ -39,17 +56,9 @@ void shell_run_command(const char *cmd)
     {
         vga_clear();
     }
-    else if (cmd[0] == 'u')
+    else if (cmd[0] == 'p' && cmd[1] == 'a' && cmd[2] == 'n' && cmd[3] == 'i' && cmd[4] == 'c')
     {
-        vga_set_color(vga_entry_color(COLOR_LIGHT_GREY, COLOR_BLACK));
-        vga_printf("Uptime: %u ticks\n", timer_get_ticks());
-    }
-    else if (cmd[0] == 'p' && cmd[1] == 'a')
-    {
-        // Absichtlich ungültige Division auslösen
-        volatile int x = 0;
-        volatile int y = 1 / x; // Division by Zero → Exception 0 → Kernel Panic
-        (void)y;
+        kernel_panic("Absichtlicher Panic durch 'panic'-Befehl");
     }
     else if (cmd[0] == '\0')
     {
