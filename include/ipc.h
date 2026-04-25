@@ -2,7 +2,7 @@
 
 #pragma once
 
-#include <stdint.h>
+#include "types.h"
 
 #define IPC_QUEUE_SIZE 16
 

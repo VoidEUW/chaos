@@ -1,8 +1,10 @@
 // include/multiboot.h
 #pragma once
-#include <stdint.h>
 
-typedef struct {
+#include "types.h"
+
+typedef struct
+{
     uint32_t flags;
     uint32_t mem_lower;
     uint32_t mem_upper;

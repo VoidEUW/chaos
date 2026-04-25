@@ -1,7 +1,8 @@
 // Include/process.h — Prozessmanagement
 
 #pragma once
-#include <stdint.h>
+
+#include "types.h"
 #include "ipc.h"
 
 #define MAX_PROCESSES 8
