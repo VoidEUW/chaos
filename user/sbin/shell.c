@@ -6,6 +6,9 @@
 #include "../../include/shutdown.h"
 #include "../../include/keyboard.h"
 #include "../../include/timer.h"
+#include "../../include/process.h"
+
+static int vfs_pid = -1; // global in der Datei
 
 void shell_run_command(const char *cmd)
 {
@@ -61,6 +64,13 @@ void shell_run_command(const char *cmd)
 
 void shell(void)
 {
+    vfs_pid = process_find_by_name("vfs");
+    if (vfs_pid < 0)
+    {
+        vga_puts("[!!] VFS-Server nicht gefunden!\n");
+        return;
+    }
+
     char cmd[CMD_MAX];
     int pos = 0;
 

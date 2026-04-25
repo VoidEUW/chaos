@@ -46,3 +46,4 @@ extern int current_proc;
 
 int process_create(const char *name, void (*entry)(void));
 void process_stop(int pid);
+int process_find_by_name(const char* name);
