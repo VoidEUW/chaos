@@ -22,7 +22,6 @@ void ls_main(void)
 
     ipc_call(vfs_pid, VFS_LIST, &req, buf, &len);
 
-    vga_printf("buf[0]=%d len=%u\n", buf[0], len);
     write(STDOUT, buf, len);
     return;
 }
