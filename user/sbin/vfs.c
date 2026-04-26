@@ -4,6 +4,7 @@
 #include "../../include/vfs.h"
 #include "../../include/scheduler.h"
 #include "../../include/string.h"
+#include "../../include/vga.h"
 
 static vfs_node_t nodes[MAX_NODES];
 static uint32_t node_count = 0;
@@ -208,7 +209,7 @@ void vfs_response(uint32_t receiver_pid, const void *data, uint32_t len)
 
 void vfs_handle_list(uint32_t sender_pid, vfs_request_t *req)
 {
-    char buf[512];
+    char buf[256];
     uint32_t len = sizeof(buf);
     vfs_list(req->path, buf, &len);
     vfs_response(sender_pid, buf, len);
@@ -216,6 +217,7 @@ void vfs_handle_list(uint32_t sender_pid, vfs_request_t *req)
 
 void vfs_handle_create(uint32_t sender_pid, vfs_request_t *req)
 {
+    vga_printf("[vfs] create: %s\n", req->path);
     vfs_create(req->path, false);
     vfs_response(sender_pid, "OK", 2);
 }

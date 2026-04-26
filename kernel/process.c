@@ -4,6 +4,7 @@
 #include "../include/process.h"
 #include "../include/vga.h"
 #include "../include/string.h"
+#include "../include/pmm.h"
 
 process_t processes[MAX_PROCESSES];
 int current_proc = -1; // Index des laufenden Prozesses (-1 = Kernel)
@@ -27,7 +28,6 @@ static void process_wrapper(void)
     num_procs--;
     spinlock_release(&proc_lock);
 
-    vga_printf("[PID %d '%s' beendet]\n", pid, name);
     scheduler_yield();
 }
 
@@ -55,6 +55,8 @@ int process_create(const char *name, void (*entry)(void))
     p->name = name;
     p->ticks = 0;
     process_entries[idx] = entry;
+    p->msg_queue = (message_queue_t *)pmm_alloc_page();
+    memset(p-> msg_queue, 0, sizeof(message_queue_t));
 
     uint32_t stack_top = (uint32_t)p->stack + STACK_SIZE;
 

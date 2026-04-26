@@ -7,7 +7,7 @@
 #include "ipc.h"
 
 #define MAX_PROCESSES 8
-#define STACK_SIZE 8192  // 8KB statt 4KB
+#define STACK_SIZE 8192 // 8KB
 
 typedef enum
 {
@@ -31,13 +31,13 @@ typedef struct
 
 typedef struct
 {
-    int pid;                   // Prozess-ID
-    proc_state_t state;        // Zustand
-    cpu_context_t context;     // Gespeicherter CPU-Zustand
-    uint8_t stack[STACK_SIZE]; // Prozess-Stack
-    const char *name;          // Name für Debugging
-    uint32_t ticks;            // Wie viele Timer-Ticks hat der Prozess bekommen?
-    message_queue_t msg_queue; // Nachrichten-Warteschlange für IPC
+    int pid;                    // Prozess-ID
+    proc_state_t state;         // Zustand
+    cpu_context_t context;      // Gespeicherter CPU-Zustand
+    uint8_t stack[STACK_SIZE];  // Prozess-Stack
+    const char *name;           // Name für Debugging
+    uint32_t ticks;             // Wie viele Timer-Ticks hat der Prozess bekommen?
+    message_queue_t *msg_queue; // Nachrichten-Warteschlange für IPC
 } process_t;
 
 // include/process.h
@@ -48,5 +48,5 @@ extern spinlock_t proc_lock;
 
 int process_create(const char *name, void (*entry)(void));
 void process_stop(int pid);
-void process_wait(int pid);  // blockiert bis Prozess mit pid beendet ist
-int process_find_by_name(const char* name);
+void process_wait(int pid); // blockiert bis Prozess mit pid beendet ist
+int process_find_by_name(const char *name);

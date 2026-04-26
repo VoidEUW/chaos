@@ -5,6 +5,7 @@
 #include "types.h"
 
 #define IPC_QUEUE_SIZE 16
+#define IPC_DATA_SIZE  230
 
 typedef struct
 {
@@ -12,7 +13,7 @@ typedef struct
     uint32_t receiver_pid;
     uint32_t type;
     uint32_t len;
-    uint8_t data[256];
+    uint8_t data[IPC_DATA_SIZE];
 } message_t;
 
 typedef struct

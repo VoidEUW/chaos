@@ -14,7 +14,7 @@ void cat_main(void) {
     vfs_request_t req;
     realpath(proc_arg, req.path);
 
-    char buf[4096];
+    char buf[IPC_BUF_SIZE];
     uint32_t len = sizeof(buf);
     ipc_call(vfs_pid, VFS_READ, &req, buf, &len);
 

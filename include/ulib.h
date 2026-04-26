@@ -8,6 +8,8 @@
 #define STDOUT 1
 #define STDERR 2
 
+#define IPC_BUF_SIZE  256
+
 typedef int ssize_t;
 extern char proc_arg[256]; // temporär, bis argv fertig ist
 

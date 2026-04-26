@@ -13,7 +13,10 @@ ssize_t write(int fildes, const void *buf, uint32_t nbyte)
 {
     if (fildes == STDOUT || fildes == STDERR)
     {
+        // TODO: Race Condition
+        __asm__ volatile("cli");
         vga_puts((const char *)buf);
+        __asm__ volatile("sti");
         return (ssize_t)nbyte; // alle Bytes "geschrieben"
     }
     int pid_vfs = process_find_by_name("vfs");
