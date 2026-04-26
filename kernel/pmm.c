@@ -2,6 +2,7 @@
 
 #include "kernel/pmm.h"
 #include "lib/string.h"
+#include "drivers/vga.h" // FIXME: entfernen
 
 static uint8_t bitmap[MAX_PAGES / 8];
 
@@ -38,6 +39,8 @@ void pmm_init(multiboot_info_t *mbi)
     // Kernel liegt ab 1MB — wie groß ist er?
     extern uint32_t kernel_start; // aus linker.ld
     extern uint32_t kernel_end;
+
+    vga_printf("[pmm] kernel_end: 0x%x\n", (uint32_t)&kernel_end); // FIXME: entfernen
 
     for (uint32_t addr = (uint32_t)&kernel_start;
          addr < (uint32_t)&kernel_end;

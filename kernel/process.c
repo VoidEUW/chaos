@@ -55,10 +55,12 @@ int process_create(const char *name, void (*entry)(void))
     p->name = name;
     p->ticks = 0;
     process_entries[idx] = entry;
-    p->msg_queue = (message_queue_t *)pmm_alloc_page();
-    memset(p-> msg_queue, 0, sizeof(message_queue_t));
+    p->stack = (uint8_t *)pmm_alloc_page();
+    if (!p->stack)
+        return -1;
+    memset(p->stack, 0, PAGE_SIZE);
 
-    uint32_t stack_top = (uint32_t)p->stack + STACK_SIZE;
+    uint32_t stack_top = (uint32_t)p->stack + PAGE_SIZE;
 
     *((uint32_t *)(stack_top -= 4)) = (uint32_t)process_wrapper; // Rücksprung
     *((uint32_t *)(stack_top -= 4)) = 0;                         // EBP
@@ -80,6 +82,8 @@ void process_stop(int pid)
     {
         if (processes[i].pid == pid)
         {
+            pmm_free_page(processes[i].stack);
+            processes[i].stack = NULL;
             processes[i].state = PROC_UNUSED;
             processes[i].pid = -1;
             num_procs--;

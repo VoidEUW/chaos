@@ -1,13 +1,14 @@
 // lib/ulib.c
 
-#include "../include/kernel/ipc.h"
-#include "../include/kernel/process.h"
-#include "../include/kernel/scheduler.h"
-#include "../include/drivers/vga.h"
-#include "../include/lib/vfs.h"
-#include "../include/lib/ulib.h"
-#include "../include/lib/path.h"
-#include "../include/lib/string.h"
+#include "kernel/ipc.h"
+#include "kernel/process.h"
+#include "kernel/scheduler.h"
+#include "drivers/vga.h"
+#include "lib/vfs.h"
+#include "lib/ulib.h"
+#include "lib/path.h"
+#include "lib/string.h"
+#include "kernel/pmm.h"
 
 ssize_t write(int fildes, const void *buf, uint32_t nbyte)
 {
@@ -62,8 +63,28 @@ int find_server(const char *name)
 
 int ipc_call(int pid, uint32_t type, void *req, void *out, uint32_t *len)
 {
-    ipc_send(pid, type, req, sizeof(vfs_request_t));
+    int ret = ipc_send(pid, type, req, sizeof(vfs_request_t));
+
+    int tries = 0;
     while (ipc_receive(NULL, NULL, out, len) != 0)
+    {
         scheduler_yield();
+        if (++tries > 10000)
+        {
+            vga_puts("[ipc_call] timeout!\n");
+            return -1;
+        }
+    }
     return 0;
+}
+
+void *malloc(uint32_t size)
+{
+    (void)size; // erstmal ignoriert — immer eine Seite
+    return pmm_alloc_page();
+}
+
+void free(void *ptr)
+{
+    pmm_free_page(ptr);
 }

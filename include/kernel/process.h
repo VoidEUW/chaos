@@ -7,7 +7,6 @@
 #include "ipc.h"
 
 #define MAX_PROCESSES 8
-#define STACK_SIZE 8192 // 8KB
 
 typedef enum
 {
@@ -34,10 +33,9 @@ typedef struct
     int pid;                    // Prozess-ID
     proc_state_t state;         // Zustand
     cpu_context_t context;      // Gespeicherter CPU-Zustand
-    uint8_t stack[STACK_SIZE];  // Prozess-Stack
+    uint8_t *stack;             // Prozess-Stack
     const char *name;           // Name für Debugging
     uint32_t ticks;             // Wie viele Timer-Ticks hat der Prozess bekommen?
-    message_queue_t *msg_queue; // Nachrichten-Warteschlange für IPC
 } process_t;
 
 // include/process.h

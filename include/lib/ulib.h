@@ -8,7 +8,7 @@
 #define STDOUT 1
 #define STDERR 2
 
-#define IPC_BUF_SIZE  256
+#define IPC_BUF_SIZE 256
 
 typedef int ssize_t;
 extern char proc_arg[256]; // temporär, bis argv fertig ist
@@ -24,3 +24,7 @@ int waitpid(int pid);
 char *realpath(const char *path, char *out);
 int find_server(const char *name);
 int ipc_call(int pid, uint32_t type, void *req, void *out, uint32_t *len);
+
+// Speichermanagement
+void *malloc(uint32_t size);
+void free(void *ptr);

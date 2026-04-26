@@ -10,14 +10,14 @@ void cat_main(void) {
         return;
     }
 
-    // BUG: es werden directories auch wie bei ls analysiert, dabei entstehen komische Effekte
     vfs_request_t req;
     realpath(proc_arg, req.path);
 
-    char buf[IPC_BUF_SIZE];
-    uint32_t len = sizeof(buf);
+    char* buf = malloc(4096);
+    uint32_t len = 4096;
     ipc_call(vfs_pid, VFS_READ, &req, buf, &len);
 
     write(STDOUT, buf, len);
     write(STDOUT, "\n", 1);
+    free(buf);
 }

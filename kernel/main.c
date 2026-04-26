@@ -41,7 +41,7 @@ void kernel_main(uint32_t multiboot_magic, void *multiboot_info)
         kernel_panic("Kein Multiboot-Bootloader");
     }
 
-    pmm_init((multiboot_info_t*)multiboot_info);
+    pmm_init((multiboot_info_t *)multiboot_info);
     vga_puts("[OK] PMM initialisiert\n");
 
     // 2. IDT: Interrupt-Tabelle einrichten
@@ -78,6 +78,10 @@ void kernel_main(uint32_t multiboot_magic, void *multiboot_info)
     {
         kernel_panic("Konnte Shell-Prozess nicht erstellen!");
     }
+
+    void *first = pmm_alloc_page();
+    vga_printf("[pmm] first alloc: 0x%x\n", (uint32_t)first);
+    pmm_free_page(first); // FIXME: alle 3 entfernen
 
     while (1)
     {

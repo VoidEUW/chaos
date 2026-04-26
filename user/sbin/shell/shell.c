@@ -19,6 +19,7 @@ char proc_arg[256];      // Argument für nächsten Prozess
 
 void shell_run_command(const char *cmd)
 {
+    proc_arg[0] = '\0';
     // Whitespace überspringen
     while (*cmd == ' ')
         cmd++;

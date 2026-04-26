@@ -2,9 +2,11 @@
 
 #include "kernel/ipc.h"
 #include "kernel/scheduler.h"
+#include "kernel/process.h"
 #include "drivers/vga.h"
 #include "lib/vfs.h"
 #include "lib/string.h"
+#include "lib/ulib.h"
 
 static vfs_node_t nodes[MAX_NODES];
 static uint32_t node_count = 0;
@@ -19,6 +21,9 @@ void vfs_init(void)
     vfs_mkdir("/etc");
     vfs_create("/test.txt", false);
     vfs_write("/test.txt", (uint8_t *)"Hello, World!\0", 13);
+
+    vga_printf("[vfs_init] node[0] name='%s' path='%s'\n", nodes[0].name, nodes[0].path); // FIXME: entfernen
+    vga_printf("[vfs_init] node[1] name='%s' path='%s'\n", nodes[1].name, nodes[1].path);
 }
 
 void vfs_server(void)
@@ -27,6 +32,7 @@ void vfs_server(void)
 
     while (1)
     {
+
         uint32_t sender_pid;
         uint32_t type;
         vfs_request_t req;
@@ -34,6 +40,7 @@ void vfs_server(void)
 
         if (ipc_receive(&sender_pid, &type, &req, &len) == 0)
         {
+            
             switch (type)
             {
             case VFS_LIST:
@@ -152,9 +159,14 @@ void vfs_delete(const char *path)
 
 void vfs_list(const char *path, char *buffer, uint32_t *len)
 {
+    vga_printf("[vfs_list] path='%s' node_count=%u\n", path, node_count); // FIXME: entfernen
     uint32_t pos = 0;
     for (uint32_t i = 0; i < node_count; i++)
     {
+        vga_printf("[vfs_list] checking node[%u] name='%s' path='%s'\n", 
+                   i, nodes[i].name, nodes[i].path); // FIXME: entfernen
+
+
         uint32_t path_len = strlen(path);
 
         if (strcmp(path, "/") == 0)
@@ -188,11 +200,19 @@ void vfs_list(const char *path, char *buffer, uint32_t *len)
 
 void vfs_create(const char *path, bool is_dir)
 {
+    // FIXME: entfernen
+    vga_printf("[vfs] nodes end:  0x%x\n", (uint32_t)nodes + sizeof(nodes));
+    vga_printf("[vfs_init] node_count=%u name='%s' path='%s'\n",
+               node_count, nodes[0].name, nodes[0].path);
+    vga_printf("[vfs] nodes addr: 0x%x\n", (uint32_t)nodes);
+    vga_printf("[vfs] nodes size: %u\n", sizeof(nodes));
+
     if (node_count >= MAX_NODES)
         return; // Maximalanzahl erreicht
     vfs_node_t *node = &nodes[node_count++];
     strncpy(node->name, strrchr(path, '/') + 1, sizeof(node->name) - 1);
     strncpy(node->path, path, sizeof(node->path) - 1);
+    vga_printf("[vfs_create] path='%s' name='%s'\n", node->path, node->name);
     node->is_dir = is_dir;
     node->size = 0;
 }
@@ -207,11 +227,12 @@ void vfs_response(uint32_t receiver_pid, const void *data, uint32_t len)
     ipc_send(receiver_pid, VFS_RESPONSE, (void *)data, len);
 }
 
-void vfs_handle_list(uint32_t sender_pid, vfs_request_t *req)
-{
-    char buf[256];
+void vfs_handle_list(uint32_t sender_pid, vfs_request_t *req) {
+    vga_printf("[vfs_handle_list] path='%s'\n", req->path);
+    char buf[IPC_BUF_SIZE];
     uint32_t len = sizeof(buf);
     vfs_list(req->path, buf, &len);
+    vga_printf("[vfs_handle_list] result='%s' len=%u\n", buf, len);
     vfs_response(sender_pid, buf, len);
 }
 
