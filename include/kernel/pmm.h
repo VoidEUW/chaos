@@ -2,7 +2,7 @@
 
 #pragma once
 
-#include "../lib/types.h"
+#include "lib/types.h"
 #include "multiboot.h"
 
 #define PAGE_SIZE 4096

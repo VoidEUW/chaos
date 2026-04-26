@@ -7,7 +7,7 @@
 
 #pragma once
 
-#include "../lib/types.h"
+#include "lib/types.h"
 
 // Farbdefinitionen (VGA 4-Bit Palette)
 typedef enum

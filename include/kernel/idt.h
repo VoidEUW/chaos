@@ -11,7 +11,7 @@
 
 #pragma once
 
-#include "../lib/types.h"
+#include "lib/types.h"
 
 // Ein einzelner Eintrag in der IDT (8 Bytes)
 typedef struct __attribute__((packed))
