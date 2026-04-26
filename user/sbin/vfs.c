@@ -1,10 +1,10 @@
 // sbin/vfs.c - Virtual File System client.
 
-#include "../../include/ipc.h"
-#include "../../include/vfs.h"
-#include "../../include/scheduler.h"
-#include "../../include/string.h"
-#include "../../include/vga.h"
+#include "../../include/kernel/ipc.h"
+#include "../../include/kernel/scheduler.h"
+#include "../../include/drivers/vga.h"
+#include "../../include/lib/vfs.h"
+#include "../../include/lib/string.h"
 
 static vfs_node_t nodes[MAX_NODES];
 static uint32_t node_count = 0;

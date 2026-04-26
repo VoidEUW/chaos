@@ -1,13 +1,13 @@
 // lib/ulib.c
 
-#include "../include/ulib.h"
-#include "../include/ipc.h"
-#include "../include/process.h"
-#include "../include/vfs.h"
-#include "../include/path.h"
-#include "../include/string.h"
-#include "../include/vga.h"
-#include "../include/scheduler.h"
+#include "../include/kernel/ipc.h"
+#include "../include/kernel/process.h"
+#include "../include/kernel/scheduler.h"
+#include "../include/drivers/vga.h"
+#include "../include/lib/vfs.h"
+#include "../include/lib/ulib.h"
+#include "../include/lib/path.h"
+#include "../include/lib/string.h"
 
 ssize_t write(int fildes, const void *buf, uint32_t nbyte)
 {

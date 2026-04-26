@@ -1,6 +1,6 @@
 // kernel/spinlock.c 
 
-#include "../include/spinlock.h"
+#include "../include/kernel/spinlock.h"
 
 void spinlock_acquire(spinlock_t* lock) {
     __asm__ volatile (

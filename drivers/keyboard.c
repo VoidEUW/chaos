@@ -4,9 +4,9 @@
 // Wir übersetzen den Scancode in einen ASCII-Wert und legen ihn in einen
 // Ringpuffer — dann kann jeder Code keyboard_getchar() aufrufen.
 
-#include "../include/keyboard.h"
-#include "../include/idt.h"
-#include "../include/vga.h"
+#include "../include/kernel/idt.h"
+#include "../include/drivers/keyboard.h"
+#include "../include/drivers/vga.h"
 
 #define KEYBOARD_PORT  0x60    // PS/2 Data-Port
 #define BUFFER_SIZE    256

@@ -5,11 +5,10 @@
 // und lädt die Register von Prozess B — ab diesem Moment läuft B weiter,
 // als wäre nie unterbrochen worden.
 
-#include "../include/scheduler.h"
-#include "../include/process.h"
-#include "../include/vga.h"
-#include <stddef.h>
-#include <stdint.h>
+#include "../include/kernel/scheduler.h"
+#include "../include/kernel/process.h"
+#include "../include/drivers/vga.h"
+#include "../include/lib/types.h"
 
 // Context Switch via Inline-ASM
 // Wir nutzen einen Stack-basierten Ansatz:

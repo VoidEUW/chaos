@@ -1,4 +1,5 @@
 // include/spinlock.h
+
 typedef struct
 {
     volatile int locked;

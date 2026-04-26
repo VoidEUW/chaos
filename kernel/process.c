@@ -1,10 +1,10 @@
 // kernel/process.c — Prozessmanagement
 
-#include "../include/scheduler.h"
-#include "../include/process.h"
-#include "../include/vga.h"
-#include "../include/string.h"
-#include "../include/pmm.h"
+#include "../include/kernel/scheduler.h"
+#include "../include/kernel/process.h"
+#include "../include/kernel/pmm.h"
+#include "../include/drivers/vga.h"
+#include "../include/lib/string.h"
 
 process_t processes[MAX_PROCESSES];
 int current_proc = -1; // Index des laufenden Prozesses (-1 = Kernel)

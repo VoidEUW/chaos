@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include "types.h"
+#include "../lib/types.h"
 
 void    timer_init(uint32_t hz);    // hz = Interrupts pro Sekunde (z.B. 100 = alle 10ms)
 uint32_t timer_get_ticks(void);     // Wie oft hat der Timer seit Boot gefeuert?

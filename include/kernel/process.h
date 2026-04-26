@@ -2,7 +2,7 @@
 
 #pragma once
 
-#include "types.h"
+#include "../lib/types.h"
 #include "spinlock.h"
 #include "ipc.h"
 

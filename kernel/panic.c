@@ -1,7 +1,7 @@
 // kernel/panic.c — Panic-Handler
 
-#include "../include/panic.h"
-#include "../include/vga.h"
+#include "../include/kernel/panic.h"
+#include "../include/drivers/vga.h"
 
 void kernel_panic(const char* message) {
     vga_set_color(vga_entry_color(COLOR_WHITE, COLOR_RED));

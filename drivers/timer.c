@@ -1,8 +1,8 @@
 // drivers/timer.c — PIT Treiber
 
-#include "../include/timer.h"
-#include "../include/idt.h"
-#include "../include/scheduler.h"
+#include "../include/kernel/idt.h"
+#include "../include/kernel/scheduler.h"
+#include "../include/drivers/timer.h"
 
 #define PIT_CHANNEL0   0x40    // Kanal 0 Data-Port
 #define PIT_COMMAND    0x43    // Command-Port

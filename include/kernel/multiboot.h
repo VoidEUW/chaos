@@ -1,7 +1,7 @@
 // include/multiboot.h
 #pragma once
 
-#include "types.h"
+#include "../lib/types.h"
 
 typedef struct
 {

@@ -1,8 +1,8 @@
 // kernel/ipc.c - Inter-process communication.
 
-#include "../include/ipc.h"
-#include "../include/process.h"
-#include "../include/string.h"
+#include "../include/kernel/ipc.h"
+#include "../include/kernel/process.h"
+#include "../include/lib/string.h"
 
 int ipc_send(uint32_t receiver_pid, uint32_t type, void *data, uint32_t len)
 {

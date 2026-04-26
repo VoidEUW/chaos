@@ -3,7 +3,7 @@
 // Schreibt direkt in den VGA-Textpuffer bei 0xB8000.
 // Kein Betriebssystem, kein libc — pure Hardware-Kommunikation.
 
-#include "../include/vga.h"
+#include "../include/drivers/vga.h"
 #include <stddef.h>
 #include <stdint.h>
 #include <stdarg.h>

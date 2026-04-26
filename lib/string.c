@@ -1,6 +1,6 @@
 // lib/string.c — String-Funktionen
 
-#include "../include/string.h"
+#include "../include/lib/string.h"
 
 void *memset(void *dest, int val, uint32_t len)
 {

@@ -2,7 +2,7 @@
 
 #pragma once
 
-#include "types.h"
+#include "../lib/types.h"
 
 void keyboard_init(void);
 char keyboard_getchar(void);  // Blockiert bis Taste gedrückt

@@ -1,13 +1,13 @@
 // bin/mkdir.c — Erstellung von Verzeichnissen
 
-#include "../../include/mkdir.h"
-#include "../../include/vfs.h"
-#include "../../include/ipc.h"
-#include "../../include/scheduler.h"
-#include "../../include/string.h"
-#include "../../include/vga.h"
-#include "../../include/process.h"
-#include "../../include/shell.h"
+#include "../../include/kernel/process.h"
+#include "../../include/kernel/ipc.h"
+#include "../../include/kernel/scheduler.h"
+#include "../../include/drivers/vga.h"
+#include "../../include/lib/vfs.h"
+#include "../../include/lib/string.h"
+#include "../../sbin/shell.h"
+#include "mkdir.h"
 
 void mkdir_main(void)
 {

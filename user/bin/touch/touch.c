@@ -1,8 +1,8 @@
 // bin/touch.c — Datei anlegen
 
-#include "../../include/ulib.h"
-#include "../../include/vfs.h"
-#include "../../include/string.h"
+#include "../../include/lib/ulib.h"
+#include "../../include/lib/vfs.h"
+#include "../../include/lib/string.h"
 
 void touch_main(void)
 {

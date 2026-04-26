@@ -1,7 +1,7 @@
 // lib/path.c - Path library
 
-#include "../include/path.h"
-#include "../include/string.h"
+#include "../include/lib/path.h"
+#include "../include/lib/string.h"
 
 void path_normalize(const char *input, char *out, uint32_t out_size)
 {

@@ -1,18 +1,18 @@
 // sbin/shell.c — Einfaches Shell-Programm
 
-#include "../../include/shell.h"
-#include "../../include/scheduler.h"
-#include "../../include/vga.h"
-#include "../../include/string.h"
-#include "../../include/shutdown.h"
-#include "../../include/keyboard.h"
-#include "../../include/timer.h"
-#include "../../include/process.h"
-#include "../../include/panic.h"
-#include "../../include/ls.h"
-#include "../../include/cat.h"
-#include "../../include/mkdir.h"
-#include "../../include/touch.h"
+#include "../../include/kernel/scheduler.h"
+#include "../../include/kernel/process.h"
+#include "../../include/kernel/panic.h"
+#include "../../include/kernel/shutdown.h"
+#include "../../include/drivers/vga.h"
+#include "../../include/drivers/keyboard.h"
+#include "../../include/drivers/timer.h"
+#include "../../include/lib/string.h"
+#include "../bin/ls/ls.h"
+#include "../bin/cat/cat.h"
+#include "../bin/touch/touch.h"
+#include "../bin/mkdir/mkdir.h"
+#include "shell.h"
 
 static int vfs_pid = -1; // global in der Datei
 char proc_arg[256];      // Argument für nächsten Prozess
