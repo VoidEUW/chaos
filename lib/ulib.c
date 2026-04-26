@@ -3,7 +3,9 @@
 #include "kernel/ipc.h"
 #include "kernel/process.h"
 #include "kernel/scheduler.h"
+#include "kernel/shutdown.h"
 #include "drivers/vga.h"
+#include "drivers/keyboard.h"
 #include "lib/vfs.h"
 #include "lib/ulib.h"
 #include "lib/path.h"
@@ -87,4 +89,11 @@ void *malloc(uint32_t size)
 void free(void *ptr)
 {
     pmm_free_page(ptr);
+}
+
+void shutdown(void) { kernel_shutdown(); }
+void clear(void) { vga_clear(); }
+void ps(void) { scheduler_print_status(); }
+char getchar(void) {
+    return keyboard_getchar();
 }

@@ -79,10 +79,6 @@ void kernel_main(uint32_t multiboot_magic, void *multiboot_info)
         kernel_panic("Konnte Shell-Prozess nicht erstellen!");
     }
 
-    void *first = pmm_alloc_page();
-    vga_printf("[pmm] first alloc: 0x%x\n", (uint32_t)first);
-    pmm_free_page(first); // FIXME: alle 3 entfernen
-
     while (1)
     {
         scheduler_yield();

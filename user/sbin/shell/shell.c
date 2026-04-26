@@ -1,17 +1,9 @@
-// sbin/shell.c — Einfaches Shell-Programm
+// shell/shell.c — Einfaches Shell-Programm
 
-#include "kernel/scheduler.h"
 #include "kernel/process.h"
-#include "kernel/panic.h"
-#include "kernel/shutdown.h"
 #include "drivers/vga.h"
-#include "drivers/keyboard.h"
-#include "drivers/timer.h"
+#include "lib/ulib.h"
 #include "lib/string.h"
-#include "../../bin/ls/ls.h"
-#include "../../bin/cat/cat.h"
-#include "../../bin/touch/touch.h"
-#include "../../bin/mkdir/mkdir.h"
 #include "shell.h"
 
 static int vfs_pid = -1; // global in der Datei
@@ -20,119 +12,79 @@ char proc_arg[256];      // Argument für nächsten Prozess
 void shell_run_command(const char *cmd)
 {
     proc_arg[0] = '\0';
-    // Whitespace überspringen
-    while (*cmd == ' ')
-        cmd++;
 
-    if (cmd[0] == 'h' && cmd[1] == 'e' && cmd[2] == 'l' && cmd[3] == 'p')
+    char name[32];
+    int i = 0;
+    while (cmd[i] && cmd[i] != ' ' && i < 31)
     {
-        vga_set_color(vga_entry_color(COLOR_WHITE, COLOR_BLACK));
-        vga_puts("Befehle:\n");
-        vga_puts("  help        - Diese Hilfe\n");
-        vga_puts("  ps          - Prozessliste\n");
-        vga_puts("  clear       - Bildschirm leeren\n");
-        vga_puts("  panic       - Absichtlicher Kernel Panic (zum Testen)\n");
-        vga_puts("  ls      - Liste der Dateien\n");
-        vga_puts("  cat  - Datei ausgeben\n");
-        vga_puts("  touch       - Datei anlegen\n");
-        vga_puts("  mkdir        - Verzeichnis anlegen\n");
-        vga_puts("  shutdown     - Herunterfahren\n");
+        name[i] = cmd[i];
+        i++;
     }
-    else if (cmd[0] == 'p' && cmd[1] == 's')
+    name[i] = '\0';
+
+    if (cmd[i] == ' ')
+        strncpy(proc_arg, cmd + i + 1, sizeof(proc_arg));
+
+    for (int j = 0; commands[j].name; j++)
     {
-        scheduler_print_status();
+        if (strcmp(name, commands[j].name) == 0)
+        {
+            if (commands[j].as_process)
+            {
+                int pid = process_create(name, commands[j].fn);
+                process_wait(pid);
+            }
+            else
+            {
+                commands[j].fn();
+            }
+            return;
+        }
     }
-    else if (cmd[0] == 'l' && cmd[1] == 's')
-    {
-        // "ls" Befehl: Einfach den ls-Prozess starten
-        int pid = process_create("ls", ls_main);
-        process_wait(pid);
-    }
-    else if (cmd[0] == 'c' && cmd[1] == 'a' && cmd[2] == 't')
-    {
-        strncpy(proc_arg, cmd + 4, sizeof(proc_arg)); // Pfad speichern
-        int pid = process_create("cat", cat_main);
-        process_wait(pid);
-    }
-    else if (cmd[0] == 't' && cmd[1] == 'o' && cmd[2] == 'u' && cmd[3] == 'c' && cmd[4] == 'h')
-    {
-        strncpy(proc_arg, cmd + 6, sizeof(proc_arg)); // Pfad speichern
-        int pid = process_create("touch", touch_main);
-        process_wait(pid);
-    }
-    else if (cmd[0] == 'm' && cmd[1] == 'k' && cmd[2] == 'd' && cmd[3] == 'i' && cmd[4] == 'r')
-    {
-        strncpy(proc_arg, cmd + 6, sizeof(proc_arg)); // Pfad speichern
-        int pid = process_create("mkdir", mkdir_main);
-        process_wait(pid);
-    }
-    else if (cmd[0] == 's' && cmd[1] == 'h' && cmd[2] == 'u' && cmd[3] == 't' && cmd[4] == 'd' && cmd[5] == 'o' && cmd[6] == 'w' && cmd[7] == 'n')
-    {
-        kernel_shutdown();
-    }
-    else if (cmd[0] == 'c' && cmd[1] == 'l')
-    {
-        vga_clear();
-    }
-    else if (cmd[0] == 'p' && cmd[1] == 'a' && cmd[2] == 'n' && cmd[3] == 'i' && cmd[4] == 'c')
-    {
-        kernel_panic("Absichtlicher Panic durch 'panic'-Befehl");
-    }
-    else if (cmd[0] == '\0')
-    {
-        // Leerer Befehl: nichts tun
-    }
-    else
-    {
-        vga_set_color(vga_entry_color(COLOR_LIGHT_RED, COLOR_BLACK));
-        vga_printf("Unbekannt: '%s'\n", cmd);
-    }
+
+    write(STDERR, "Unbekannt: '", 12);
+    write(STDERR, name, strlen(name));
+    write(STDERR, "'\n", 2);
 }
 
 void shell(void)
 {
-    vfs_pid = process_find_by_name("vfs");
+    vfs_pid = find_server("vfs");
     if (vfs_pid < 0)
     {
-        vga_puts("[!!] VFS-Server nicht gefunden!\n");
+        write(STDERR, "[!!] VFS-Server nicht gefunden!\n", 32);
         return;
     }
 
     char cmd[CMD_MAX];
     int pos = 0;
 
-    vga_set_color(vga_entry_color(COLOR_LIGHT_GREY, COLOR_BLACK));
-    vga_puts("\nTipp: 'help' eingeben und Enter druecken.\n\n");
+    write(STDOUT, "\nTipp: 'help' eingeben und Enter druecken.\n\n", 43);
 
     while (1)
     {
-        // Prompt ausgeben
-        vga_set_color(vga_entry_color(COLOR_LIGHT_GREEN, COLOR_BLACK));
-        vga_puts("VoidOS> ");
-        vga_set_color(vga_entry_color(COLOR_WHITE, COLOR_BLACK));
+        write(STDOUT, "VoidOS> ", 8);
 
         pos = 0;
         while (1)
         {
-            char c = keyboard_getchar();
+            char c = getchar();
 
             if (c == '\n')
             {
-                vga_putchar('\n');
+                write(STDOUT, "\n", 1);
                 cmd[pos] = '\0';
                 break;
             }
             else if (c == 8 && pos > 0)
-            { // Backspace
+            {
                 pos--;
-                vga_putchar(8);
-                vga_putchar(' ');
-                vga_putchar(8);
+                write(STDOUT, "\b \b", 3);
             }
             else if (c >= 32 && pos < CMD_MAX - 1)
             {
                 cmd[pos++] = c;
-                vga_putchar(c);
+                write(STDOUT, &c, 1);
             }
         }
 

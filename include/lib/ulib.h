@@ -28,3 +28,8 @@ int ipc_call(int pid, uint32_t type, void *req, void *out, uint32_t *len);
 // Speichermanagement
 void *malloc(uint32_t size);
 void free(void *ptr);
+
+void shutdown(void);
+void clear(void);
+void ps(void);
+char getchar(void);
