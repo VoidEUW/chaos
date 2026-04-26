@@ -1,8 +1,8 @@
 // bin/ls.c — Liste der Dateien und Verzeichnis
 
-#include "../../include/lib/ulib.h"
-#include "../../include/lib/string.h"
-#include "../../include/lib/vfs.h"
+#include "lib/ulib.h"
+#include "lib/string.h"
+#include "lib/vfs.h"
 
 void ls_main(void)
 {

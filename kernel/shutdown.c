@@ -1,7 +1,7 @@
 // sbin/shutdown.c — Shutdown-Programm
 
-#include "../include/kernel/idt.h"
-#include "../include/drivers/vga.h"
+#include "kernel/idt.h"
+#include "drivers/vga.h"
 
 void kernel_shutdown(void)
 {

@@ -32,12 +32,12 @@ C_SRCS   := kernel/main.c \
 			 lib/string.c \
 			 lib/path.c \
 			 lib/ulib.c \
-			 user/sbin/shell.c \
-			 user/sbin/vfs.c \
-			 user/bin/ls.c \
-			 user/bin/cat.c \
-			 user/bin/mkdir.c \
-			 user/bin/touch.c
+			 user/sbin/shell/shell.c \
+			 user/sbin/vfs/vfs.c \
+			 user/bin/ls/ls.c \
+			 user/bin/cat/cat.c \
+			 user/bin/mkdir/mkdir.c \
+			 user/bin/touch/touch.c
 
 ASM_SRCS := arch/x86/boot/boot.asm \
             arch/x86/idt_asm.asm

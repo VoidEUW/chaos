@@ -1,9 +1,8 @@
 // kernel/idt.c — IDT-Setup und PIC-Konfiguration
 
-#include "../include/kernel/idt.h"
-#include "../include/drivers/vga.h"
-#include "../include/kernel/panic.h"
-#include <stddef.h>
+#include "kernel/idt.h"
+#include "drivers/vga.h"
+#include "kernel/panic.h"
 
 // I/O-Port Hilfsfunktionen (Inline-ASM)
 static inline void outb(uint16_t port, uint8_t val)

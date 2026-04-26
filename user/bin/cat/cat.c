@@ -1,7 +1,7 @@
 // bin/cat.c — Datei-Übersicht
 
-#include "../../include/lib/ulib.h"
-#include "../../include/lib/vfs.h"
+#include "lib/ulib.h"
+#include "lib/vfs.h"
 
 void cat_main(void) {
     int vfs_pid = find_server("vfs");

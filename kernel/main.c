@@ -2,17 +2,17 @@
 //
 // kernel_main() wird aus boot.asm aufgerufen, nachdem der Stack eingerichtet ist.
 
-#include "../include/kernel/idt.h"
-#include "../include/kernel/scheduler.h"
-#include "../include/kernel/panic.h"
-#include "../include/kernel/shutdown.h"
-#include "../include/kernel/process.h"
-#include "../include/kernel/pmm.h"
-#include "../include/drivers/vga.h"
-#include "../include/drivers/keyboard.h"
-#include "../include/drivers/timer.h"
-#include "../include/lib/vfs.h"
-#include "../user/sbin/shell.h"
+#include "kernel/idt.h"
+#include "kernel/scheduler.h"
+#include "kernel/panic.h"
+#include "kernel/shutdown.h"
+#include "kernel/process.h"
+#include "kernel/pmm.h"
+#include "drivers/vga.h"
+#include "drivers/keyboard.h"
+#include "drivers/timer.h"
+#include "lib/vfs.h"
+#include "../user/sbin/shell/shell.h"
 
 // === Kernel-Einstiegspunkt ===
 void kernel_main(uint32_t multiboot_magic, void *multiboot_info)
