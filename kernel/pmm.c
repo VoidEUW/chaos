@@ -1,7 +1,7 @@
 // kernel/pmm.c — Physischer Speicher-Manager (Physical Memory Manager)
 
-#include "../include/string.h"
-#include "../include/pmm.h"
+#include "../include/lib/string.h"
+#include "../include/kernel/pmm.h"
 
 static uint8_t bitmap[MAX_PAGES / 8];
 
