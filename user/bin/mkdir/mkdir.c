@@ -1,34 +1,28 @@
 // bin/mkdir.c — Erstellung von Verzeichnissen
 
-#include "kernel/process.h"
-#include "kernel/ipc.h"
-#include "kernel/scheduler.h"
-#include "drivers/vga.h"
+#include "lib/ulib.h"
 #include "lib/vfs.h"
 #include "lib/string.h"
-#include "../../sbin/shell/shell.h"
 #include "mkdir.h"
 
 void mkdir_main(void)
 {
-    int vfs_pid = process_find_by_name("vfs");
+    int vfs_pid = find_server("vfs");
     if (vfs_pid < 0)
     {
-        vga_puts("VFS nicht gefunden\n");
+        write(STDERR, "VFS nicht gefunden\n", 19);
         return;
     }
 
     vfs_request_t req;
-    strncpy(req.path, proc_arg, sizeof(req.path));
-    ipc_send(vfs_pid, VFS_MKDIR, &req, sizeof(req));
+    realpath(proc_arg, req.path);
 
     // Warten bis VFS-Server antwortet
-    char buf[512];
-    uint32_t buf_len = sizeof(buf);
-    uint32_t sender;
-    uint32_t type;
-    while (ipc_receive(&sender, &type, buf, &buf_len) != 0)
-    {
-        scheduler_yield(); // CPU abgeben → VFS-Server läuft → antwortet
-    }
+    char *buf = malloc(4096);
+    uint32_t len = sizeof(buf);
+    ipc_call(vfs_pid, VFS_MKDIR, &req, buf, &len);
+
+    write(STDOUT, proc_arg, strlen(proc_arg));
+    write(STDOUT, "\n", 1);
+    free(buf);
 }
