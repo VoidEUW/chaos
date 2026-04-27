@@ -16,15 +16,14 @@ ssize_t write(int fildes, const void *buf, uint32_t nbyte)
 {
     if (fildes == STDOUT || fildes == STDERR)
     {
-        // TODO: Race Condition
         __asm__ volatile("cli");
-        vga_puts((const char *)buf);
+        for (uint32_t i = 0; i < nbyte; i++)
+            vga_putchar(((const char*)buf)[i]);
         __asm__ volatile("sti");
-        return (ssize_t)nbyte; // alle Bytes "geschrieben"
+        return (ssize_t)nbyte;
     }
     int pid_vfs = process_find_by_name("vfs");
     ipc_send(pid_vfs, VFS_WRITE, buf, nbyte);
-    // Datei-FDs kommen später mit FD-Tabelle
     return -1;
 }
 
@@ -96,4 +95,8 @@ void clear(void) { vga_clear(); }
 void ps(void) { scheduler_print_status(); }
 char getchar(void) {
     return keyboard_getchar();
+}
+void flush_input(void) {
+    while (keyboard_has_input())
+        keyboard_getchar();  // Buffer leeren
 }

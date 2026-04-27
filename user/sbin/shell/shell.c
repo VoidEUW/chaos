@@ -1,7 +1,6 @@
 // shell/shell.c — Einfaches Shell-Programm
 
 #include "kernel/process.h"
-#include "drivers/vga.h"
 #include "lib/ulib.h"
 #include "lib/string.h"
 #include "shell.h"
@@ -49,6 +48,8 @@ void shell_run_command(const char *cmd)
 
 void shell(void)
 {
+    flush_input();
+
     vfs_pid = find_server("vfs");
     if (vfs_pid < 0)
     {

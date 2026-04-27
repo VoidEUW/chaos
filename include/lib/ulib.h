@@ -33,3 +33,4 @@ void shutdown(void);
 void clear(void);
 void ps(void);
 char getchar(void);
+void flush_input(void);
