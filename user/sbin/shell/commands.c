@@ -6,6 +6,7 @@
 #include "../../bin/mkdir/mkdir.h"
 #include "../../bin/cd/cd.h"
 #include "../../bin/echo/echo.h"
+#include "../../bin/rm/rm.h"
 #include "lib/ulib.h"
 #include "shell.h"
 
@@ -19,4 +20,5 @@ command_t commands[] = {
     {"ps", ps, 0, 0},
     {"cd", cd_main, 0, 1},
     {"echo", echo_main, 1, 1},
+    { "rm", rm_main, 1, 1 },
     {NULL, NULL, 0, 0}};

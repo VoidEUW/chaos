@@ -40,6 +40,7 @@ C_SRCS   := kernel/main.c \
 			 user/bin/mkdir/mkdir.c \
 			 user/bin/touch/touch.c \
 			 user/bin/cd/cd.c \
+			 user/bin/rm/rm.c \
 			 user/bin/echo/echo.c
 
 ASM_SRCS := arch/x86/boot/boot.asm \
