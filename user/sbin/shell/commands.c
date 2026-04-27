@@ -4,6 +4,8 @@
 #include "../../bin/cat/cat.h"
 #include "../../bin/touch/touch.h"
 #include "../../bin/mkdir/mkdir.h"
+#include "../../bin/cd/cd.h"
+#include "../../bin/echo/echo.h"
 #include "lib/ulib.h"
 #include "shell.h"
 
@@ -15,4 +17,6 @@ command_t commands[] = {
     {"shutdown", shutdown, 0, 0},
     {"clear", clear, 0, 0},
     {"ps", ps, 0, 0},
+    {"cd", cd_main, 0, 1},
+    {"echo", echo_main, 1, 1},
     {NULL, NULL, 0, 0}};

@@ -30,12 +30,13 @@ typedef struct
 
 typedef struct
 {
-    int pid;                    // Prozess-ID
-    proc_state_t state;         // Zustand
-    cpu_context_t context;      // Gespeicherter CPU-Zustand
-    uint8_t *stack;             // Prozess-Stack
-    const char *name;           // Name für Debugging
-    uint32_t ticks;             // Wie viele Timer-Ticks hat der Prozess bekommen?
+    int pid;               // Prozess-ID
+    proc_state_t state;    // Zustand
+    cpu_context_t context; // Gespeicherter CPU-Zustand
+    uint8_t *stack;        // Prozess-Stack
+    const char *name;      // Name für Debugging
+    uint32_t ticks;        // Wie viele Timer-Ticks hat der Prozess bekommen?
+    char cwd[256];         // ← current working directory
 } process_t;
 
 // include/process.h

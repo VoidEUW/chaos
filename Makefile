@@ -38,7 +38,9 @@ C_SRCS   := kernel/main.c \
 			 user/bin/ls/ls.c \
 			 user/bin/cat/cat.c \
 			 user/bin/mkdir/mkdir.c \
-			 user/bin/touch/touch.c
+			 user/bin/touch/touch.c \
+			 user/bin/cd/cd.c \
+			 user/bin/echo/echo.c
 
 ASM_SRCS := arch/x86/boot/boot.asm \
             arch/x86/idt_asm.asm

@@ -64,20 +64,44 @@ void vfs_server(void)
             case VFS_DELETE:
                 vfs_handle_delete(sender_pid, &req);
                 break;
+            case VFS_CHDIR:
+                vfs_handle_chdir(sender_pid, &req);
+                break;
+            case VFS_GETCWD:
+                vfs_handle_getcwd(sender_pid, &req);
+                break;
             }
         }
         scheduler_yield();
     }
 }
 
-void vfs_chdir(const char *path)
+int vfs_chdir(uint32_t pid, const char *path)
 {
-    // Noch nicht implementiert
+    for (uint32_t i = 0; i < node_count; i++)
+    {
+        if (strcmp(nodes[i].path, path) == 0 && nodes[i].is_dir)
+        {
+            for (int j = 0; j < MAX_PROCESSES; j++)
+            {
+                if (processes[j].pid == (int)pid)
+                {
+                    strncpy(processes[j].cwd, path, sizeof(processes[j].cwd));
+                    return 0;
+                }
+            }
+        }
+    }
+    return -1;
 }
 
-const char *vfs_getcwd(void)
+const char *vfs_getcwd(uint32_t pid)
 {
-    // Noch nicht implementiert
+    for (int i = 0; i < MAX_PROCESSES; i++)
+    {
+        if (processes[i].pid == (int)pid)
+            return processes[i].cwd;
+    }
     return "/";
 }
 
@@ -261,4 +285,18 @@ void vfs_handle_move(uint32_t sender_pid, vfs_request_t *req)
 {
     vfs_move(req->path, (char *)req->payload);
     vfs_response(sender_pid, "OK", 2);
+}
+
+void vfs_handle_chdir(uint32_t sender_pid, vfs_request_t *req)
+{
+    if (vfs_chdir(sender_pid, req->path) == 0)
+        vfs_response(sender_pid, "OK", 2);
+    else
+        vfs_response(sender_pid, "ERR", 3);
+}
+
+void vfs_handle_getcwd(uint32_t sender_pid, vfs_request_t *req)
+{
+    const char *cwd = vfs_getcwd(sender_pid);
+    vfs_response(sender_pid, cwd, strlen(cwd));
 }

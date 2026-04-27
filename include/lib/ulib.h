@@ -34,3 +34,5 @@ void clear(void);
 void ps(void);
 char getchar(void);
 void flush_input(void);
+char *getcwd(char *buf, uint32_t size);
+int chdir(const char *path);

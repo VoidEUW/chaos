@@ -56,6 +56,13 @@ int process_create(const char *name, void (*entry)(void))
     p->ticks = 0;
     process_entries[idx] = entry;
     p->stack = (uint8_t *)pmm_alloc_page();
+
+    // cwd vom Parent erben
+    if (current_proc >= 0)
+        strncpy(p->cwd, processes[current_proc].cwd, sizeof(p->cwd));
+    else
+        strncpy(p->cwd, "/", sizeof(p->cwd));
+
     if (!p->stack)
         return -1;
     memset(p->stack, 0, PAGE_SIZE);

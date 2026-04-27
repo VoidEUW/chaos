@@ -18,7 +18,7 @@ ssize_t write(int fildes, const void *buf, uint32_t nbyte)
     {
         __asm__ volatile("cli");
         for (uint32_t i = 0; i < nbyte; i++)
-            vga_putchar(((const char*)buf)[i]);
+            vga_putchar(((const char *)buf)[i]);
         __asm__ volatile("sti");
         return (ssize_t)nbyte;
     }
@@ -93,10 +93,35 @@ void free(void *ptr)
 void shutdown(void) { kernel_shutdown(); }
 void clear(void) { vga_clear(); }
 void ps(void) { scheduler_print_status(); }
-char getchar(void) {
+char getchar(void)
+{
     return keyboard_getchar();
 }
-void flush_input(void) {
+void flush_input(void)
+{
     while (keyboard_has_input())
-        keyboard_getchar();  // Buffer leeren
+        keyboard_getchar(); // Buffer leeren
+}
+
+char *getcwd(char *buf, uint32_t size)
+{
+    int vfs_pid = find_server("vfs");
+    vfs_request_t req;
+    req.path[0] = '\0';
+
+    ipc_call(vfs_pid, VFS_GETCWD, &req, buf, &size);
+    return buf;
+}
+
+int chdir(const char *path)
+{
+    int vfs_pid = find_server("vfs");
+    vfs_request_t req;
+
+    strncpy(req.path, path, sizeof(req.path));
+    char buf[8];
+    uint32_t len = sizeof(buf);
+
+    ipc_call(vfs_pid, VFS_CHDIR, &req, buf, &len);
+    return strcmp(buf, "OK") == 0 ? 0 : -1;
 }
