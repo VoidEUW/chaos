@@ -24,14 +24,14 @@ int tokenize(const char *cmd, token_t *tokens)
             if (cmd[i + 1] == '>')
             {
                 tokens[count].type = TOKEN_REDIRECT_APPEND;
-                strcpy(tokens[count].value, ">>");
+                strncpy(tokens[count].value, ">>", MAX_TOKEN_LEN);
                 count++;
                 i += 2;
             }
             else
             {
                 tokens[count].type = TOKEN_REDIRECT_OUT;
-                strcpy(tokens[count].value, ">");
+                strncpy(tokens[count].value, ">", MAX_TOKEN_LEN);
                 count++;
                 i++;
             }
@@ -40,7 +40,7 @@ int tokenize(const char *cmd, token_t *tokens)
         if (cmd[i] == '|')
         {
             tokens[count].type = TOKEN_PIPE;
-            strcpy(tokens[count].value, "|");
+            strncpy(tokens[count].value, "|", MAX_TOKEN_LEN);
             count++;
             i++;
             continue;

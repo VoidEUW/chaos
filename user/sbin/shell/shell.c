@@ -8,39 +8,29 @@
 static int vfs_pid = -1; // global in der Datei
 char proc_arg[256];      // Argument für nächsten Prozess
 
-void shell_run_command(const char *cmd)
-{
-    token_t tokens[MAX_TOKENS];
-    int count = tokenize(cmd, tokens);
-
-    if (count == 0)
-        return;
-
+void shell_run_command(const char *cmd) {
     proc_arg[0] = '\0';
 
-    char name[32];
-    int i = 0;
-    while (cmd[i] && cmd[i] != ' ' && i < 31)
-    {
-        name[i] = cmd[i];
-        i++;
-    }
-    name[i] = '\0';
+    token_t tokens[MAX_TOKENS];
+    int count = tokenize(cmd, tokens);
+    if (count == 0) return;
 
-    if (cmd[i] == ' ')
-        strncpy(proc_arg, cmd + i + 1, sizeof(proc_arg));
+    parsed_cmd_t parsed = parse(tokens, count);
+    if (parsed.command[0] == '\0') return;
 
-    for (int j = 0; commands[j].name; j++)
-    {
-        if (strcmp(name, commands[j].name) == 0)
-        {
-            if (commands[j].as_process)
-            {
-                int pid = process_create(name, commands[j].fn);
+    // proc_arg setzen
+    strncpy(proc_arg, parsed.args, sizeof(proc_arg));
+
+    // Redirect verarbeiten
+    // TODO: parsed.redirect_type und parsed.redirect_target
+
+    // Befehl in Tabelle suchen
+    for (int j = 0; commands[j].name; j++) {
+        if (strcmp(parsed.command, commands[j].name) == 0) {
+            if (commands[j].as_process) {
+                int pid = process_create(parsed.command, commands[j].fn);
                 process_wait(pid);
-            }
-            else
-            {
+            } else {
                 commands[j].fn();
             }
             return;
@@ -48,7 +38,7 @@ void shell_run_command(const char *cmd)
     }
 
     write(STDERR, "Unbekannt: '", 12);
-    write(STDERR, name, strlen(name));
+    write(STDERR, parsed.command, strlen(parsed.command));
     write(STDERR, "'\n", 2);
 }
 
