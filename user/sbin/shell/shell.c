@@ -10,6 +10,12 @@ char proc_arg[256];      // Argument für nächsten Prozess
 
 void shell_run_command(const char *cmd)
 {
+    token_t tokens[MAX_TOKENS];
+    int count = tokenize(cmd, tokens);
+
+    if (count == 0)
+        return;
+
     proc_arg[0] = '\0';
 
     char name[32];

@@ -34,6 +34,7 @@ C_SRCS   := kernel/main.c \
 			 lib/ulib.c \
 			 user/sbin/shell/shell.c \
 			 user/sbin/shell/commands.c \
+			 user/sbin/shell/parser.c \
 			 user/sbin/vfs/vfs.c \
 			 user/bin/ls/ls.c \
 			 user/bin/cat/cat.c \
