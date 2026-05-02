@@ -4,25 +4,24 @@
 ENTRY(_start)
 
 SECTIONS {
-    . = 1M;                     /* Startadresse: 1 MB — GRUB-Konvention */
+    . = 0x40000000;        /* ARM virt Ladeadresse */
 
-    .text ALIGN(4K) : {         /* Code-Segment: alle .text Sections */
-        kernel_start = .;    /* ← Punkt wo Kernel anfängt */
-        *(.multiboot)           /* Multiboot-Header MUSS ganz am Anfang stehen! */
+    .text : {
         *(.text)
     }
 
-    .rodata ALIGN(4K) : {       /* Read-only Daten (String-Literale, const) */
+    .rodata : {
         *(.rodata)
     }
 
-    .data ALIGN(4K) : {         /* Initialisierte globale/statische Variablen */
+    .data : {
         *(.data)
     }
 
-    .bss ALIGN(4K) : {          /* Uninitialisierte Variablen — werden auf 0 gesetzt */
-        *(COMMON)
+    .bss : {
+        __bss_start = .;   /* Symbol für boot.s */
         *(.bss)
-        kernel_end = .;      /* ← Punkt wo Kernel aufhört */
+        *(COMMON)
+        __bss_end = .;     /* Symbol für boot.s */
     }
 }
