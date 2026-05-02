@@ -6,7 +6,7 @@ AS     := aarch64-elf-as
 LD      := aarch64-elf-ld
 
 # === Flags ===
-CFLAGS  := -std=gnu99 -ffreestanding -nostdlib -nostdinc \
+CFLAGS  := -std=gnu99 -ffreestanding -nostdlib \
            -fno-stack-protector -fno-builtin -nostdlib \
            -I include
 
