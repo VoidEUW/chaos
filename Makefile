@@ -3,7 +3,7 @@
 # === Toolchain ===
 CC      := aarch64-elf-gcc
 AS     := aarch64-elf-as
-LD      := aarch64-elf-gcc
+LD      := aarch64-elf-ld
 
 # === Flags ===
 CFLAGS  := -std=gnu99 -ffreestanding -nostdlib -nostdinc \
