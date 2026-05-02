@@ -1,111 +1,63 @@
-# Makefile — myOS Build-System
+# Makefile — ChaOS Build-System
 
 # === Toolchain ===
-CC      := i686-elf-gcc
-LD      := i686-elf-gcc
-ASM     := nasm
-MKISO   := grub-mkrescue
+CC      := aarch64-elf-gcc
+AS     := aarch64-elf-as
+LD      := aarch64-elf-gcc
 
 # === Flags ===
-CFLAGS  := -std=gnu99 -ffreestanding -O2 -Wall -Wextra \
+CFLAGS  := -std=gnu99 -ffreestanding -nostdlib -nostdinc \
            -fno-stack-protector -fno-builtin -nostdlib \
            -I include
 
-ASMFLAGS := -f elf32
+ASFLAGS :=
 
-LDFLAGS  := -ffreestanding -nostdlib -T linker.ld \
-            -lgcc
+LDFLAGS  := -T linker.ld \
 
 # === Quelldateien ===
-C_SRCS   := kernel/main.c \
-             kernel/scheduler.c \
-			 kernel/process.c \
-			 kernel/panic.c \
-			 kernel/pmm.c \
-			 kernel/ipc.c \
-			 kernel/shutdown.c \
-			 kernel/spinlock.c \
-             arch/x86/idt.c \
-             drivers/vga.c \
-             drivers/keyboard.c \
-             drivers/timer.c \
-			 lib/string.c \
-			 lib/path.c \
-			 lib/ulib.c \
-			 user/sbin/shell/shell.c \
-			 user/sbin/shell/commands.c \
-			 user/sbin/shell/parser.c \
-			 user/sbin/vfs/vfs.c \
-			 user/bin/ls/ls.c \
-			 user/bin/cat/cat.c \
-			 user/bin/mkdir/mkdir.c \
-			 user/bin/touch/touch.c \
-			 user/bin/cd/cd.c \
-			 user/bin/rm/rm.c \
-			 user/bin/echo/echo.c
+AS_SRCS := arch/aarch64/boot/boot.s
 
-ASM_SRCS := arch/x86/boot/boot.asm \
-            arch/x86/idt_asm.asm
+C_SRCS   := kernel/main.c \
 
 # Object-Dateien (in build/ ablegen)
 C_OBJS   := $(patsubst %.c,   build/%.o, $(C_SRCS))
-ASM_OBJS := $(patsubst %.asm, build/%.o, $(ASM_SRCS))
-ALL_OBJS := $(ASM_OBJS) $(C_OBJS)
+AS_OBJS := $(patsubst %.s, build/%.o, $(AS_SRCS))
+ALL_OBJS := $(AS_OBJS) $(C_OBJS)
 
 # === Targets ===
-.PHONY: all iso run clean dirs
+.PHONY: all dirs run clean
 
-all: dirs build/myos.bin
+all: dirs build/chaos.bin
+	@echo "[MAKE] ChaOS >> Finished"
 
-build/myos.bin: $(ALL_OBJS) linker.ld
-	$(LD) $(LDFLAGS) -o $@ $(ALL_OBJS)
-	@echo ">> Kernel gebaut: $@"
-
-build/%.o: %.c
-	@mkdir -p $(dir $@)
-	$(CC) $(CFLAGS) -c $< -o $@
-
-build/%.o: %.asm
-	@mkdir -p $(dir $@)
-	$(ASM) $(ASMFLAGS) $< -o $@
-
-iso: build/myos.bin
-	mkdir -p build/iso/boot/grub
-	cp build/myos.bin build/iso/boot/myos.bin
-	cp arch/x86/boot/grub/grub.cfg build/iso/boot/grub/grub.cfg
-	$(MKISO) -o build/myos.iso build/iso
-	@echo ">> ISO erstellt: build/myos.iso"
-
-run: build/myos.bin
-	qemu-system-i386 \
-		-kernel build/myos.bin \
-		-m 32M \
-		-no-reboot \
-		-no-shutdown \
-		-monitor stdio \
-		-display cocoa,zoom-to-fit=on \
-
-run-iso: iso
-	qemu-system-i386 \
-		-cdrom build/myos.iso \
-		-m 32M \
-		-no-reboot \
-		-no-shutdown
-
-debug: build/myos.bin
-	qemu-system-i386 \
-		-kernel build/myos.bin \
-		-m 32M \
-		-no-reboot \
-		-s -S &
-	@echo ">> QEMU wartet auf GDB. Verbinden mit: gdb build/myos.bin -ex 'target remote :1234'"
 
 dirs:
-	@mkdir -p build/arch/x86/boot \
-	           build/kernel \
-	           build/drivers \
-			   build/user/sbin
+	@echo "[MAKE] ChaOS >> MKDIR build"
+	@mkdir -p build/drivers
+	@mkdir -p build/kernel
+	@mkdir -p build/lib
+	@mkdir -p build/arch/aarch64/boot
+
+build/%.o: %.s
+	@echo "[MAKE] ChaOS >> AS"
+	$(AS) $(ASFLAGS) -c $< -o $@
+
+build/%.o: %.c
+	@echo "[MAKE] ChaOS >> GCC $(CFLAGS)"
+	$(CC) $(CFLAGS) -c $< -o $@
+
+build/chaos.bin: $(ALL_OBJS)
+	@echo "[MAKE] ChaOS >> LD"
+	$(LD) $(LDFLAGS) -o $@ $(ALL_OBJS)
+
+run: build/chaos.bin
+	qemu-system-aarch64 \
+		-machine virt \
+		-cpu cortex-a57 \
+		-kernel build/chaos.bin \
+		-nographic
 
 clean:
+	@echo "[MAKE] ChaOS >> Build-Verzeichnis leeren"
 	rm -rf build/
-	@echo ">> Build-Verzeichnis geleert"
+	@echo "[MAKE] ChaOS >> Finished"
