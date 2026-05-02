@@ -18,6 +18,13 @@ SECTIONS {
         *(.data)
     }
 
+    .stack (NOLOAD) : {
+        . = ALIGN(16);
+        __stack_start = .;
+        . += 0x10000;      /* 64KB Stack */
+        __stack_top = .;
+    }
+
     .bss : {
         __bss_start = .;   /* Symbol für boot.s */
         *(.bss)

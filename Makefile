@@ -18,6 +18,7 @@ LDFLAGS  := -T linker.ld \
 AS_SRCS := arch/aarch64/boot/boot.s
 
 C_SRCS   := kernel/main.c \
+			drivers/uart.c
 
 # Object-Dateien (in build/ ablegen)
 C_OBJS   := $(patsubst %.c,   build/%.o, $(C_SRCS))
@@ -55,7 +56,9 @@ run: build/chaos.bin
 		-machine virt \
 		-cpu cortex-a57 \
 		-kernel build/chaos.bin \
-		-nographic
+		-nographic \
+		-serial mon:stdio \
+		-d int 2>&1 | head -50
 
 clean:
 	@echo "[MAKE] ChaOS >> Build-Verzeichnis leeren"

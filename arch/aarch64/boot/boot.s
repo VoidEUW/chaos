@@ -11,7 +11,8 @@ _start:                             // Startpunkt
     b .                             // Endlosschleife
 
 initialize_stackpointer:
-    ldr x0, =0x80000000             // Lade Wert 0x80000000 in Register x0
+    adrp x0, __stack_top  
+    add  x0, x0, :lo12:__stack_top
     mov sp, x0                      // Kopiere diesen Wert in Stack Pointer (sp)
     ret
 
@@ -33,9 +34,11 @@ already_kernel_mode:
     ret                             // zurückkommen, um weiterzugehen
 
 clear_bss:
-    adr x0, __bss_start             // Start des BSS-Registers
-    adr x1, __bss_end               // Ende des BSS-Registers
-    mov x2, #0                      // Null, die überall initialisiert werden soll
+    adrp x0, __bss_start            // Start des BSS-Registers
+    add  x0, x0, :lo12:__bss_start  // untere 12 Bits dazu
+    adrp x1, __bss_end              // Ende des BSS-Registers
+    add  x1, x1, :lo12:__bss_end    
+    mov x2, #0                      // Null, die überall initialisiert werden soll                    
 
 bss_loop:
     cmp x0, x1                      // x0 >= x1
