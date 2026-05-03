@@ -12,6 +12,7 @@
 #include "drivers/uart.h"
 
 void kernel_main() {
-    uart_puts("[ BOOT ] ChaOS booting...\n");    
+    uart_puts("[ BOOT ] ChaOS booting...\n");
+
     while(1); // Endlosschleife
 }

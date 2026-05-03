@@ -15,9 +15,11 @@ ASFLAGS :=
 LDFLAGS  := -T linker.ld \
 
 # === Quelldateien ===
-AS_SRCS := arch/aarch64/boot/boot.s
+AS_SRCS := arch/aarch64/boot/boot.s \
+		   arch/aarch64/vectors.s
 
-C_SRCS   := kernel/main.c \
+C_SRCS   := arch/aarch64/exceptions.c \
+			kernel/main.c \
 			drivers/uart.c
 
 # Object-Dateien (in build/ ablegen)

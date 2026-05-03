@@ -9,6 +9,8 @@
  * @author  Lukas Kreuz
  */
 
+#pragma once
+
 #include <stdint.h>
 
 #define UART (volatile uint32_t *)0x09000000

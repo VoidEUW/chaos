@@ -2,11 +2,13 @@
 
 .section .text
 .global _start                      // Startpunkt definieren
+.extern vector_table
 
 _start:                             // Startpunkt
     bl initialize_stackpointer      
     bl check_kernel_mode
     bl clear_bss
+    bl setup_vector_table
     bl kernel_main
     b .                             // Endlosschleife
 
@@ -37,7 +39,7 @@ clear_bss:
     adrp x0, __bss_start            // Start des BSS-Registers
     add  x0, x0, :lo12:__bss_start  // untere 12 Bits dazu
     adrp x1, __bss_end              // Ende des BSS-Registers
-    add  x1, x1, :lo12:__bss_end    
+    add  x1, x1, :lo12:__bss_end
     mov x2, #0                      // Null, die überall initialisiert werden soll                    
 
 bss_loop:
@@ -48,4 +50,9 @@ bss_loop:
     b bss_loop
 
 bss_done:
+    ret
+
+setup_vector_table:
+    adr x0, vector_table
+    msr VBAR_EL1, x0
     ret
